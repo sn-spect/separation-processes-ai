@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Absorber Design Lab: Kremser Equation and Stage Stepping</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">
+<style>@@CSS@@</style>
+</head>
+<body>
+<div class="layout">
+<aside id="sidebar">
+  <h2>Inputs</h2>
+  <div class="ctl"><label for="G">Gas flow, G (mol/s) <output id="G_o"></output></label><input id="G" type="range" min="10" max="500" step="10" value="100"><small>Only scales L; stages do not depend on it.</small></div>
+  <div class="ctl"><label for="y_in">Inlet gas solute, y_in (–) <output id="y_in_o"></output></label><input id="y_in" type="range" min="0.01" max="0.2" step="0.005" value="0.05"></div>
+  <div class="ctl"><label for="R">Recovery, R (%) <output id="R_o"></output></label><input id="R" type="range" min="50" max="99.5" step="0.5" value="95"><small>Sets y_out = y_in (1 − R).</small></div>
+  <div class="ctl"><label for="m">Equilibrium slope, m (–) <output id="m_o"></output></label><input id="m" type="range" min="0.2" max="3" step="0.05" value="0.8"><small>y = m x</small></div>
+  <div class="ctl"><label for="x_in">Solvent inlet solute, x_in (–) <output id="x_in_o"></output></label><input id="x_in" type="range" min="0" max="0.01" step="0.0005" value="0"></div>
+  <div class="ctl"><label for="f">Solvent rate, L / L_min (–) <output id="f_o"></output></label><input id="f" type="range" min="1.05" max="4" step="0.05" value="1.5"></div>
+  <p class="fixed">Held fixed: dilute solute (L and G constant), linear equilibrium, ideal stages, countercurrent. Illustrative values; not tied to a real system.</p>
+</aside>
+<main>
+<h1>Absorber Design Lab: Kremser Equation and Stage Stepping</h1>
+<p class="sub">Separation Processes (4061), single-component absorber. An AI project exploring AI capabilities; see the About tab.</p>
+<nav class="tabs" role="tablist">
+  <button data-tab="app" aria-selected="true">App</button>
+  <button data-tab="theory">Theory</button>
+  <button data-tab="python">Python step by step</button>
+  <button data-tab="source">Source</button>
+  <button data-tab="tests">Tests</button>
+  <button data-tab="about">About and AI process</button>
+</nav>
+
+<section class="tab on" id="app">
+  <p class="err" id="err" hidden></p>
+  <div class="cards" id="cards">
+    <div class="card"><div class="v" id="c_N"></div><div class="l">Ideal stages, N</div><div class="s">Kremser, not rounded</div></div>
+    <div class="card"><div class="v" id="c_Nint"></div><div class="l">Stages stepped</div><div class="s">N rounded up</div></div>
+    <div class="card"><div class="v" id="c_Lmin"></div><div class="l">L_min (mol/s)</div><div class="s">infinite stages</div></div>
+    <div class="card"><div class="v" id="c_L"></div><div class="l">L (mol/s)</div><div class="s">solvent used</div></div>
+    <div class="card"><div class="v" id="c_A"></div><div class="l">Absorption factor, A</div><div class="s">L / (m G)</div></div>
+    <div class="card"><div class="v" id="c_xout"></div><div class="l">Outlet liquid, x_out</div><div class="s">mole fraction</div></div>
+  </div>
+  <div class="charts" id="charts">
+    <figure><div id="xy"></div><figcaption>Equilibrium line, operating line and the stepped stages. Stage 1 is at the left end, where solvent enters.</figcaption></figure>
+    <figure><div id="nl"></div><figcaption>Stages needed against solvent rate for the current inlet, recovery and slope. The curve rises without limit as L approaches L_min.</figcaption></figure>
+  </div>
+  <p class="sub" id="n_note"></p>
+</section>
+
+<section class="tab" id="theory"><div class="withtoc">@@THEORY_TOC@@<div class="prose">@@THEORY@@</div></div></section>
+
+<section class="tab" id="python">
+  <div class="withtoc">@@PY_TOC@@<div class="prose">
+  <h2>Python, step by step</h2>
+  <p>Each step is one idea. The steps share one namespace, like cells in a notebook, and call the functions listed in the Source tab. The output under each step was produced when the page was built, for the default inputs (G = 100 mol/s, y_in = 0.05, R = 95 %, m = 0.8, x_in = 0, L/L_min = 1.5). It does not re-run when you move the sliders.</p>
+  @@PY_STEPS@@
+  </div></div>
+</section>
+
+<section class="tab" id="source"><div class="prose"><h2>absorber.py</h2><p>The readable numpy-free reference that the page and the tests are checked against. The browser runs a line-by-line JavaScript port with the same function names.</p>@@SOURCE_PY@@<h2>app.js, calculation part</h2>@@SOURCE_JS@@</div></section>
+
+<section class="tab" id="tests"><div class="prose">
+  <h2>Tests</h2>
+  <h3>pytest, run when the page was built</h3>
+  <pre class="out">@@PYTEST@@</pre>
+  <p>The reference is tested against an independent linear solve of the stage balances, not only against itself. See the Theory tab, last section.</p>
+  <h3>JavaScript against Python, run in your browser now</h3>
+  <p>Reference values were computed by the Python code at build time and embedded in the page. The JavaScript recomputes them on load.</p>
+  <div id="selftest"></div>
+</div></section>
+
+<section class="tab" id="about"><div class="prose">
+  <h2>About this project</h2>
+  <p>This is an AI project that explores what AI models can do for a chemical engineering course project. The page, the tests and the text were generated with an AI model (Claude Sonnet 5.5 via Claude Code in Anthropic's cloud) from prompts written by the student. The student chose the topic, the scope and the title, and is responsible for checking the content.</p>
+  <h3>Course connection</h3>
+  <p>Separation Processes (4061). Topics used: equilibrium stages, operating lines, minimum solvent rate, the absorption factor and the Kremser equation.</p>
+  <h3>Presentation video</h3>
+  <p><span class="todo">TODO: add the YouTube link here after recording.</span></p>
+  <h3>Verbatim YouTube auto-generated transcript</h3>
+  <p><span class="todo">TODO: paste the transcript here after the video is processed.</span></p>
+  <h3>AI model comparison, plan critique and accept/reject log</h3>
+  <p><span class="todo">TODO: not done yet. Planned: a plan from one model, a critique by a second model, and an implementation by at least two models, with the comparison and the accept/reject reasons written here.</span></p>
+  <h3>What was and was not verified</h3>
+  <p>Verified by tests: the Kremser equation against an independent linear solve of the stage balances; stage stepping against the Kremser stage count; the overall solute balance and the minimum solvent condition; the JavaScript port against Python values. Not verified: the page has not been compared with a textbook worked example or with real equilibrium data, and the example inputs are illustrative. The model assumes a dilute solute and linear equilibrium; stripping and non-dilute or curved equilibrium are not included.</p>
+  <h3>Attribution</h3>
+  <p>The Kremser equation and stage-by-stage method are standard textbook material. <span class="todo">TODO: add the course textbook and any other references you used.</span> KaTeX is loaded from the jsDelivr CDN for the equations.</p>
+</div></section>
+</main>
+</div>
+<script>window.PY_REF = @@PY_REF@@;</script>
+<script>@@JS@@</script>
+</body>
+</html>
