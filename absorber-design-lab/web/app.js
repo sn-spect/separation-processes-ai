@@ -80,6 +80,38 @@ function chart(el, o) {
   el.innerHTML = s + "</svg>";
 }
 
+
+// ---------- column diagram ----------
+function renderColumn(p, r, rows) {
+  const nS = rows.length, W = 420, slotH = 34, topH = 96, botH = 96;
+  const idx = nS <= 10 ? [...Array(nS).keys()] : [0, 1, 2, 3, null, nS - 4, nS - 3, nS - 2, nS - 1];
+  const yTop = topH, yBot = topH + idx.length * slotH, H = yBot + botH;
+  const cx0 = 140, cx1 = 250, xl = 165, xg = 225, A = "var(--accent)", Q = "var(--eq)";
+  const arrow = (x, y1, y2, c) => {
+    const d = y2 > y1 ? 1 : -1;
+    return `<path d="M${x},${y1}V${y2 - d * 6}" stroke="${c}" stroke-width="2" fill="none"/><path d="M${x - 5},${y2 - d * 8}L${x},${y2}L${x + 5},${y2 - d * 8}Z" fill="${c}"/>`;
+  };
+  const lines = (x, y, anchor, c, arr) => arr.map((t, i) => `<text x="${x}" y="${y + i * 14}" text-anchor="${anchor}" ${i === 0 ? `style="fill:${c}"` : ""}>${t}</text>`).join("");
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:460px" role="img" aria-label="Absorber column with ${nS} stages, streams and compositions">`;
+  s += `<rect x="${cx0}" y="${yTop}" width="${cx1 - cx0}" height="${yBot - yTop}" fill="none" stroke="var(--fg)" stroke-width="1.5"/>`;
+  for (let k = 1; k < idx.length; k++) s += `<line x1="${cx0}" x2="${cx1}" y1="${yTop + k * slotH}" y2="${yTop + k * slotH}" stroke="var(--fg)" stroke-width="1"/>`;
+  idx.forEach((i, k) => {
+    const yc = yTop + (k + 0.5) * slotH + 4;
+    if (i === null) { s += `<text x="${(cx0 + cx1) / 2}" y="${yc}" text-anchor="middle" class="muted">⋮</text><text x="${cx1 + 12}" y="${yc}" class="muted">stages 5 to ${nS - 4} not drawn</text>`; return; }
+    const row = rows[i];
+    s += `<text x="${cx0 + 8}" y="${yc}">${i + 1}</text>`;
+    s += `<text x="${cx1 + 12}" y="${yc}"><tspan style="fill:${A}">y = ${fmt(row[1], 4)}</tspan>  <tspan style="fill:${Q}">x = ${fmt(row[0], 4)}</tspan></text>`;
+  });
+  s += `<text x="${cx1 + 12}" y="${yTop - 8}" class="muted">leaving each stage</text>`;
+  // streams
+  s += arrow(xl, 36, yTop, Q) + arrow(xg, yTop, 36, A) + arrow(xg, yBot + 60, yBot, A) + arrow(xl, yBot, yBot + 60, Q);
+  s += lines(xl - 8, 24, "end", Q, ["Solvent in", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(p.x_in, 4)}`]);
+  s += lines(xg + 8, 24, "start", A, ["Treated gas out", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(r.y_out, 4)}`]);
+  s += lines(xg + 8, yBot + 36, "start", A, ["Feed gas in", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(p.y_in, 4)}`]);
+  s += lines(xl - 8, yBot + 36, "end", Q, ["Rich liquid out", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(r.x_out, 4)}`]);
+  return s + "</svg>";
+}
+
 // ---------- app ----------
 const COLORS = { op: "var(--accent)", eq: "var(--eq)" };
 const ids = ["G", "y_in", "R", "m", "x_in", "f"];
@@ -96,7 +128,8 @@ function render() {
   const p = readInputs();
   const r = design(p.G, p.y_in, p.recovery, p.m, p.x_in, p.f);
   const err = document.getElementById("err"), cards = document.getElementById("cards"), charts = document.getElementById("charts");
-  if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; return; }
+  const colEl = document.getElementById("col");
+  if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; colEl.innerHTML = `<p class="err">${r.error}</p>`; return; }
   err.hidden = true; cards.hidden = charts.hidden = false;
   const set = (id, v) => document.getElementById(id).textContent = v;
   set("c_N", sig(r.N, 3)); set("c_Nint", String(r.N_int));
@@ -137,6 +170,8 @@ function render() {
     xlab: "Solvent rate relative to minimum, L/L_min (–)", ylab: "Ideal stages, N (–)", xr: [1, 4], yr: [0, nt[nt.length - 1]],
     lines: [{ pts: clipped, color: COLORS.op }], marks: [{ x: p.f, y: r.N, label: "current" }],
   });
+  colEl.innerHTML = renderColumn(p, r, rows);
+  document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute.`;
   // composition leaving each stage (stage 1 = top)
   const nS = rows.length, gasPts = rows.map((row, i) => [i + 1, row[1]]), liqPts = rows.map((row, i) => [i + 1, row[0]]);
   const pmax = Math.max(p.y_in, ...liqPts.map(q => q[1])) * 1.08, pt = ticks(0, pmax, 5);

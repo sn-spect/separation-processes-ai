@@ -98,6 +98,7 @@ th,td{border-bottom:1px solid var(--rule);padding:4px 12px 4px 0;text-align:left
 <p class="sub">Separation Processes (4061), single-component absorber. An AI project exploring AI capabilities; see the About tab.</p>
 <nav class="tabs" role="tablist">
   <button data-tab="app" aria-selected="true">App</button>
+  <button data-tab="column">Column diagram</button>
   <button data-tab="theory">Theory</button>
   <button data-tab="python">Python step by step</button>
   <button data-tab="source">Source</button>
@@ -122,6 +123,12 @@ th,td{border-bottom:1px solid var(--rule);padding:4px 12px 4px 0;text-align:left
   </div>
   <p class="sub" id="n_note"></p>
   <p class="sub">N counts ideal equilibrium stages, not trays. A real column needs more trays than N, because real trays do not reach equilibrium; this page does not model tray efficiency.</p>
+</section>
+
+<section class="tab" id="column">
+  <h2>Column diagram</h2>
+  <p class="prose">The absorber drawn with the stages from the App tab. Move the sliders on the left and the diagram updates.</p>
+  <figure><div id="col"></div><figcaption id="col_note"></figcaption></figure>
 </section>
 
 <section class="tab" id="theory"><div class="withtoc"><nav class="toc"><details open><summary>Contents</summary><ul><li class="h2"><a href="#th-0-problem-and-assumptions">Problem and assumptions</a></li><li class="h2"><a href="#th-1-overall-balance-and-the-target">Overall balance and the target</a></li><li class="h2"><a href="#th-2-operating-line-and-minimum-solvent">Operating line and minimum solvent</a></li><li class="h2"><a href="#th-3-stepping-off-stages">Stepping off stages</a></li><li class="h2"><a href="#th-4-kremser-equation">Kremser equation</a></li><li class="h3"><a href="#th-5-absorption-factor-and-fraction-absorbed">Absorption factor and fraction absorbed</a></li><li class="h3"><a href="#th-6-derivation-from-the-stage-balances">Derivation from the stage balances</a></li><li class="h3"><a href="#th-7-kremser-equation-and-the-stages-needed">Kremser equation and the stages needed</a></li><li class="h3"><a href="#th-8-ideal-stages-and-real-trays">Ideal stages and real trays</a></li><li class="h2"><a href="#th-9-what-was-checked">What was checked</a></li></ul></details></nav><div class="prose"><h2 id="th-0-problem-and-assumptions">Problem and assumptions</h2>
@@ -421,7 +428,7 @@ test_absorber.py::test_stage_differences_are_geometric[0.5] PASSED       [ 92%]
 test_absorber.py::test_stage_differences_are_geometric[1.0] PASSED       [ 94%]
 test_absorber.py::test_stage_differences_are_geometric[1.7] PASSED       [ 97%]
 test_absorber.py::test_stage_differences_are_geometric[4.0] PASSED       [100%]
-============================== 39 passed in 0.09s ==============================</pre>
+============================== 39 passed in 0.08s ==============================</pre>
   <p>The reference is tested against an independent linear solve of the stage balances, not only against itself. See the Theory tab, last section.</p>
   <h3>JavaScript against Python, run in your browser now</h3>
   <p>Reference values were computed by the Python code at build time and embedded in the page. The JavaScript recomputes them on load.</p>
@@ -690,6 +697,38 @@ function chart(el, o) {
   el.innerHTML = s + "</svg>";
 }
 
+
+// ---------- column diagram ----------
+function renderColumn(p, r, rows) {
+  const nS = rows.length, W = 420, slotH = 34, topH = 96, botH = 96;
+  const idx = nS <= 10 ? [...Array(nS).keys()] : [0, 1, 2, 3, null, nS - 4, nS - 3, nS - 2, nS - 1];
+  const yTop = topH, yBot = topH + idx.length * slotH, H = yBot + botH;
+  const cx0 = 140, cx1 = 250, xl = 165, xg = 225, A = "var(--accent)", Q = "var(--eq)";
+  const arrow = (x, y1, y2, c) => {
+    const d = y2 > y1 ? 1 : -1;
+    return `<path d="M${x},${y1}V${y2 - d * 6}" stroke="${c}" stroke-width="2" fill="none"/><path d="M${x - 5},${y2 - d * 8}L${x},${y2}L${x + 5},${y2 - d * 8}Z" fill="${c}"/>`;
+  };
+  const lines = (x, y, anchor, c, arr) => arr.map((t, i) => `<text x="${x}" y="${y + i * 14}" text-anchor="${anchor}" ${i === 0 ? `style="fill:${c}"` : ""}>${t}</text>`).join("");
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:460px" role="img" aria-label="Absorber column with ${nS} stages, streams and compositions">`;
+  s += `<rect x="${cx0}" y="${yTop}" width="${cx1 - cx0}" height="${yBot - yTop}" fill="none" stroke="var(--fg)" stroke-width="1.5"/>`;
+  for (let k = 1; k < idx.length; k++) s += `<line x1="${cx0}" x2="${cx1}" y1="${yTop + k * slotH}" y2="${yTop + k * slotH}" stroke="var(--fg)" stroke-width="1"/>`;
+  idx.forEach((i, k) => {
+    const yc = yTop + (k + 0.5) * slotH + 4;
+    if (i === null) { s += `<text x="${(cx0 + cx1) / 2}" y="${yc}" text-anchor="middle" class="muted">⋮</text><text x="${cx1 + 12}" y="${yc}" class="muted">stages 5 to ${nS - 4} not drawn</text>`; return; }
+    const row = rows[i];
+    s += `<text x="${cx0 + 8}" y="${yc}">${i + 1}</text>`;
+    s += `<text x="${cx1 + 12}" y="${yc}"><tspan style="fill:${A}">y = ${fmt(row[1], 4)}</tspan>  <tspan style="fill:${Q}">x = ${fmt(row[0], 4)}</tspan></text>`;
+  });
+  s += `<text x="${cx1 + 12}" y="${yTop - 8}" class="muted">leaving each stage</text>`;
+  // streams
+  s += arrow(xl, 36, yTop, Q) + arrow(xg, yTop, 36, A) + arrow(xg, yBot + 60, yBot, A) + arrow(xl, yBot, yBot + 60, Q);
+  s += lines(xl - 8, 24, "end", Q, ["Solvent in", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(p.x_in, 4)}`]);
+  s += lines(xg + 8, 24, "start", A, ["Treated gas out", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(r.y_out, 4)}`]);
+  s += lines(xg + 8, yBot + 36, "start", A, ["Feed gas in", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(p.y_in, 4)}`]);
+  s += lines(xl - 8, yBot + 36, "end", Q, ["Rich liquid out", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(r.x_out, 4)}`]);
+  return s + "</svg>";
+}
+
 // ---------- app ----------
 const COLORS = { op: "var(--accent)", eq: "var(--eq)" };
 const ids = ["G", "y_in", "R", "m", "x_in", "f"];
@@ -706,7 +745,8 @@ function render() {
   const p = readInputs();
   const r = design(p.G, p.y_in, p.recovery, p.m, p.x_in, p.f);
   const err = document.getElementById("err"), cards = document.getElementById("cards"), charts = document.getElementById("charts");
-  if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; return; }
+  const colEl = document.getElementById("col");
+  if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; colEl.innerHTML = `<p class="err">${r.error}</p>`; return; }
   err.hidden = true; cards.hidden = charts.hidden = false;
   const set = (id, v) => document.getElementById(id).textContent = v;
   set("c_N", sig(r.N, 3)); set("c_Nint", String(r.N_int));
@@ -747,6 +787,8 @@ function render() {
     xlab: "Solvent rate relative to minimum, L/L_min (–)", ylab: "Ideal stages, N (–)", xr: [1, 4], yr: [0, nt[nt.length - 1]],
     lines: [{ pts: clipped, color: COLORS.op }], marks: [{ x: p.f, y: r.N, label: "current" }],
   });
+  colEl.innerHTML = renderColumn(p, r, rows);
+  document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute.`;
   // composition leaving each stage (stage 1 = top)
   const nS = rows.length, gasPts = rows.map((row, i) => [i + 1, row[1]]), liqPts = rows.map((row, i) => [i + 1, row[0]]);
   const pmax = Math.max(p.y_in, ...liqPts.map(q => q[1])) * 1.08, pt = ticks(0, pmax, 5);
