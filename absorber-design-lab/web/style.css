@@ -72,3 +72,18 @@ th,td{border-bottom:1px solid var(--rule);padding:4px 12px 4px 0;text-align:left
   nav.toc{position:static;max-height:none;margin-bottom:16px}
   nav.toc summary{display:block;cursor:pointer}
 }
+
+html{scroll-behavior:smooth}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg)}
+nav.toc{top:56px;max-height:calc(100vh - 72px)}
+.tab.on{animation:tabin .25s ease-out}
+@keyframes tabin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card .v{transition:color .2s}
+input[type=range]{cursor:pointer}
+nav.tabs button{transition:color .15s,border-color .15s}
+p.next{margin:32px 0 0;font-family:var(--sans);font-size:.875rem}
+p.next a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--rule)}
+p.next a:hover{border-bottom-color:var(--accent)}
+#col_play{font:inherit;font-family:var(--sans);font-size:.8rem;background:none;color:var(--fg);border:1px solid var(--rule);border-radius:4px;padding:4px 12px;cursor:pointer}
+#col_play:hover{border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab.on{animation:none}}

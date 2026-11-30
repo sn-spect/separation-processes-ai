@@ -81,6 +81,87 @@ function chart(el, o) {
 }
 
 
+
+// ---------- animation (simulated time, not frames) ----------
+const REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ANIM = { playing: !REDUCE, sim: 0, last: null, geom: null, speed: 45, ref: 24, liq: [], gas: [] };
+const clamp01 = v => Math.max(0, Math.min(1, v));
+function lerp(a, b, u) { return a + (b - a) * u; }
+// solute carried by gas / liquid at a given height in the drawn column
+function gasAt(g, y) {
+  if (y <= g.yTop) return g.r.y_out;
+  if (y >= g.yBot) return g.p.y_in;
+  const k = Math.min(g.idx.length - 1, Math.floor((y - g.yTop) / g.slotH)), i = g.idx[k];
+  const u = (g.yTop + (k + 1) * g.slotH - y) / g.slotH;            // 0 at slot bottom, 1 at slot top
+  if (i === null) return lerp(g.rows[3][2], g.rows[g.nS - 4][1], 1 - u);
+  const enter = i === g.nS - 1 ? g.p.y_in : g.rows[i][2];
+  return lerp(enter, g.rows[i][1], u);
+}
+function liqAt(g, y) {
+  if (y <= g.yTop) return g.p.x_in;
+  if (y >= g.yBot) return g.r.x_out;
+  const k = Math.min(g.idx.length - 1, Math.floor((y - g.yTop) / g.slotH)), i = g.idx[k];
+  const v = (y - (g.yTop + k * g.slotH)) / g.slotH;                 // 0 at slot top, 1 at slot bottom
+  if (i === null) return lerp(g.rows[3][0], g.rows[g.nS - 5][0], v);
+  const enter = i === 0 ? g.p.x_in : g.rows[i - 1][0];
+  return lerp(enter, g.rows[i][0], v);
+}
+function setupDots() {
+  const g = ANIM.geom, ns = "http://www.w3.org/2000/svg";
+  const L = g.y1 - g.y0, big = Math.max(g.p.G, g.r.L);
+  const mk = (grp, n, c) => { const out = []; for (let i = 0; i < n; i++) { const e = document.createElementNS(ns, "circle"); e.setAttribute("r", 3); e.setAttribute("fill", c); grp.appendChild(e); out.push(e); } return out; };
+  const spG = ANIM.ref * big / g.p.G, spL = ANIM.ref * big / g.r.L;   // spacing is inverse to molar flow
+  const nG = Math.ceil(L / spG), nL = Math.ceil(L / spL);
+  g.sp = { G: spG, L: spL, len: L, nG, nL };
+  ANIM.gas = [mk(document.getElementById("gasdots"), nG, "var(--accent)"), mk(document.getElementById("gasdots"), nG, "var(--accent)")];
+  ANIM.liq = [mk(document.getElementById("liqdots"), nL, "var(--eq)"), mk(document.getElementById("liqdots"), nL, "var(--eq)")];
+  const lx = [g.xl - 10, g.xl + 10], gx = [g.xg - 10, g.xg + 10];
+  g.lanes = { lx, gx };
+  paintDots();
+}
+function paintDots() {
+  const g = ANIM.geom; if (!g || !g.sp) return;
+  const d = ANIM.sim * ANIM.speed, gmax = g.p.y_in, lmax = Math.max(...g.rows.map(r => r[0]), g.r.x_out);
+  for (let lane = 0; lane < 2; lane++) {
+    const shift = lane * 0.5;
+    ANIM.gas[lane].forEach((e, i) => {
+      const pos = (((d + (i + shift) * g.sp.G) % g.sp.len) + g.sp.len) % g.sp.len, y = g.y1 - pos;
+      e.setAttribute("cx", g.lanes.gx[lane]); e.setAttribute("cy", y.toFixed(1));
+      e.setAttribute("fill-opacity", (0.25 + 0.75 * clamp01(gasAt(g, y) / gmax)).toFixed(2));
+    });
+    ANIM.liq[lane].forEach((e, i) => {
+      const pos = (((d + (i + shift) * g.sp.L) % g.sp.len) + g.sp.len) % g.sp.len, y = g.y0 + pos;
+      e.setAttribute("cx", g.lanes.lx[lane]); e.setAttribute("cy", y.toFixed(1));
+      e.setAttribute("fill-opacity", (0.25 + 0.75 * clamp01(liqAt(g, y) / lmax)).toFixed(2));
+    });
+  }
+}
+function frame(now) {
+  const dt = ANIM.last == null ? 0 : Math.min(0.05, (now - ANIM.last) / 1000); ANIM.last = now;
+  const vis = document.getElementById("column").classList.contains("on") && !document.hidden;
+  if (vis && ANIM.playing) { ANIM.sim += dt; paintDots(); }
+  requestAnimationFrame(frame);
+}
+function setPlaying(on) {
+  ANIM.playing = on; const b = document.getElementById("col_play");
+  if (b) { b.textContent = on ? "Pause flow" : "Play flow"; b.setAttribute("aria-pressed", String(!on)); }
+}
+// result numbers ease to new values
+const NUM = {};
+function setNum(id, v, f) {
+  const el = document.getElementById(id), from = NUM[id] && NUM[id].v != null ? NUM[id].v : v;
+  if (NUM[id] && NUM[id].raf) cancelAnimationFrame(NUM[id].raf);
+  NUM[id] = { v, raf: 0 };
+  if (REDUCE || from === v) { el.textContent = f(v); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const u = Math.min(1, (now - t0) / 250), e = 1 - Math.pow(1 - u, 3);
+    el.textContent = f(lerp(from, v, e));
+    NUM[id].raf = u < 1 ? requestAnimationFrame(step) : 0;
+  };
+  NUM[id].raf = requestAnimationFrame(step);
+}
+
 // ---------- column diagram ----------
 function renderColumn(p, r, rows) {
   const nS = rows.length, W = 420, slotH = 34, topH = 96, botH = 96;
@@ -99,16 +180,18 @@ function renderColumn(p, r, rows) {
     const yc = yTop + (k + 0.5) * slotH + 4;
     if (i === null) { s += `<text x="${(cx0 + cx1) / 2}" y="${yc}" text-anchor="middle" class="muted">⋮</text><text x="${cx1 + 12}" y="${yc}" class="muted">stages 5 to ${nS - 4} not drawn</text>`; return; }
     const row = rows[i];
-    s += `<text x="${cx0 + 8}" y="${yc}">${i + 1}</text>`;
+    s += `<text x="${cx0 - 8}" y="${yc}" text-anchor="end">${i + 1}</text>`;
     s += `<text x="${cx1 + 12}" y="${yc}"><tspan style="fill:${A}">y = ${fmt(row[1], 4)}</tspan>  <tspan style="fill:${Q}">x = ${fmt(row[0], 4)}</tspan></text>`;
   });
   s += `<text x="${cx1 + 12}" y="${yTop - 8}" class="muted">leaving each stage</text>`;
   // streams
-  s += arrow(xl, 36, yTop, Q) + arrow(xg, yTop, 36, A) + arrow(xg, yBot + 60, yBot, A) + arrow(xl, yBot, yBot + 60, Q);
-  s += lines(xl - 8, 24, "end", Q, ["Solvent in", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(p.x_in, 4)}`]);
-  s += lines(xg + 8, 24, "start", A, ["Treated gas out", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(r.y_out, 4)}`]);
-  s += lines(xg + 8, yBot + 36, "start", A, ["Feed gas in", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(p.y_in, 4)}`]);
-  s += lines(xl - 8, yBot + 36, "end", Q, ["Rich liquid out", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(r.x_out, 4)}`]);
+  s += `<g opacity="0.4">` + arrow(xl, 36, yTop, Q) + arrow(xg, yTop, 36, A) + arrow(xg, yBot + 60, yBot, A) + arrow(xl, yBot, yBot + 60, Q) + `</g>`;
+  s += `<g id="liqdots"></g><g id="gasdots"></g>`;
+  ANIM.geom = { yTop, yBot, slotH, idx, rows, nS, p, r, y0: 36, y1: yBot + 60, xl, xg };
+  s += lines(xl - 20, 24, "end", Q, ["Solvent in", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(p.x_in, 4)}`]);
+  s += lines(xg + 20, 24, "start", A, ["Treated gas out", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(r.y_out, 4)}`]);
+  s += lines(xg + 20, yBot + 36, "start", A, ["Feed gas in", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(p.y_in, 4)}`]);
+  s += lines(xl - 20, yBot + 36, "end", Q, ["Rich liquid out", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(r.x_out, 4)}`]);
   return s + "</svg>";
 }
 
@@ -132,9 +215,9 @@ function render() {
   if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; colEl.innerHTML = `<p class="err">${r.error}</p>`; return; }
   err.hidden = true; cards.hidden = charts.hidden = false;
   const set = (id, v) => document.getElementById(id).textContent = v;
-  set("c_N", sig(r.N, 3)); set("c_Nint", String(r.N_int));
-  set("c_Lmin", sig(r.L_min, 3)); set("c_L", sig(r.L, 3));
-  set("c_A", sig(r.A, 3)); set("c_xout", fmt(r.x_out, 4));
+  setNum("c_N", r.N, v => sig(v, 3)); set("c_Nint", String(r.N_int));
+  setNum("c_Lmin", r.L_min, v => sig(v, 3)); setNum("c_L", r.L, v => sig(v, 3));
+  setNum("c_A", r.A, v => sig(v, 3)); setNum("c_xout", r.x_out, v => fmt(v, 4));
 
   // x-y diagram
   const rows = step_stages(p.y_in, r.y_out, p.m, p.x_in, r.LG);
@@ -170,8 +253,8 @@ function render() {
     xlab: "Solvent rate relative to minimum, L/L_min (–)", ylab: "Ideal stages, N (–)", xr: [1, 4], yr: [0, nt[nt.length - 1]],
     lines: [{ pts: clipped, color: COLORS.op }], marks: [{ x: p.f, y: r.N, label: "current" }],
   });
-  colEl.innerHTML = renderColumn(p, r, rows);
-  document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute.`;
+  colEl.innerHTML = renderColumn(p, r, rows); setupDots();
+  document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute. Dots move at the same speed in both streams, and the spacing shows the flow rate: the larger flow has the closer dots. Darker dots carry more solute, so the gas thins out as it rises and the liquid darkens as it falls.`;
   // composition leaving each stage (stage 1 = top)
   const nS = rows.length, gasPts = rows.map((row, i) => [i + 1, row[1]]), liqPts = rows.map((row, i) => [i + 1, row[0]]);
   const pmax = Math.max(p.y_in, ...liqPts.map(q => q[1])) * 1.08, pt = ticks(0, pmax, 5);
@@ -196,6 +279,7 @@ function showTab(id) {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === id));
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
   try { history.replaceState(null, "", "#" + id); } catch (e) { }
+  const bar = document.querySelector("nav.tabs"); if (bar && window.scrollY > bar.offsetTop) window.scrollTo({ top: Math.max(0, bar.offsetTop - 8) });
 }
 function setupToc() {
   document.querySelectorAll("nav.toc").forEach(nav => {
@@ -236,6 +320,9 @@ function renderSelfTest() {
 document.addEventListener("DOMContentLoaded", () => {
   ids.forEach(i => document.getElementById(i).addEventListener("input", render));
   document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  document.querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); showTab(a.dataset.goto); }));
+  document.getElementById("col_play").addEventListener("click", () => setPlaying(!ANIM.playing));
+  setPlaying(ANIM.playing); requestAnimationFrame(frame);
   const h = location.hash.slice(1); showTab(document.getElementById(h) && h || "app");
   render(); setupToc(); renderSelfTest();
 });

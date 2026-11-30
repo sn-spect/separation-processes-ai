@@ -49,25 +49,29 @@
   </div>
   <p class="sub" id="n_note"></p>
   <p class="sub">N counts ideal equilibrium stages, not trays. A real column needs more trays than N, because real trays do not reach equilibrium; this page does not model tray efficiency.</p>
+  <p class="next"><a href="#column" data-goto="column">Next: Column diagram &rarr;</a></p>
 </section>
 
 <section class="tab" id="column">
   <h2>Column diagram</h2>
   <p class="prose">The absorber drawn with the stages from the App tab. Move the sliders on the left and the diagram updates.</p>
+  <p><button id="col_play" type="button" aria-pressed="false">Pause flow</button></p>
   <figure><div id="col"></div><figcaption id="col_note"></figcaption></figure>
+  <p class="next"><a href="#theory" data-goto="theory">Next: Theory &rarr;</a></p>
 </section>
 
-<section class="tab" id="theory"><div class="withtoc">@@THEORY_TOC@@<div class="prose">@@THEORY@@</div></div></section>
+<section class="tab" id="theory"><div class="withtoc">@@THEORY_TOC@@<div class="prose">@@THEORY@@<p class="next"><a href="#python" data-goto="python">Next: Python step by step &rarr;</a></p></div></div></section>
 
 <section class="tab" id="python">
   <div class="withtoc">@@PY_TOC@@<div class="prose">
   <h2>Python, step by step</h2>
   <p>Each step is one idea. The steps share one namespace, like cells in a notebook, and call the functions listed in the Source tab. The output under each step was produced when the page was built, for the default inputs (G = 100 mol/s, y_in = 0.05, R = 95 %, m = 0.8, x_in = 0, L/L_min = 1.5). It does not re-run when you move the sliders.</p>
   @@PY_STEPS@@
+  <p class="next"><a href="#source" data-goto="source">Next: Source &rarr;</a></p>
   </div></div>
 </section>
 
-<section class="tab" id="source"><div class="prose"><h2>absorber.py</h2><p>The readable numpy-free reference that the page and the tests are checked against. The browser runs a line-by-line JavaScript port with the same function names.</p>@@SOURCE_PY@@<h2>app.js, calculation part</h2>@@SOURCE_JS@@</div></section>
+<section class="tab" id="source"><div class="prose"><h2>absorber.py</h2><p>The readable numpy-free reference that the page and the tests are checked against. The browser runs a line-by-line JavaScript port with the same function names.</p>@@SOURCE_PY@@<h2>app.js, calculation part</h2>@@SOURCE_JS@@<p class="next"><a href="#tests" data-goto="tests">Next: Tests &rarr;</a></p></div></section>
 
 <section class="tab" id="tests"><div class="prose">
   <h2>Tests</h2>
@@ -77,6 +81,7 @@
   <h3>JavaScript against Python, run in your browser now</h3>
   <p>Reference values were computed by the Python code at build time and embedded in the page. The JavaScript recomputes them on load.</p>
   <div id="selftest"></div>
+  <p class="next"><a href="#about" data-goto="about">Next: About and AI process &rarr;</a></p>
 </div></section>
 
 <section class="tab" id="about"><div class="prose">
