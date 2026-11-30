@@ -76,15 +76,34 @@
   <h3>Course connection</h3>
   <p>Separation Processes (4061). Topics used: equilibrium stages, operating lines, minimum solvent rate, the absorption factor and the Kremser equation.</p>
   <h3>Presentation video</h3>
-  <p><span class="todo">TODO: add the YouTube link here after recording.</span></p>
+  <p><a href="https://www.youtube.com/watch?v=A06Ny3qgWuY">Presentation on YouTube</a> (about 18 minutes).</p>
   <h3>Verbatim YouTube auto-generated transcript</h3>
-  <p><span class="todo">TODO: paste the transcript here after the video is processed.</span></p>
+  <details><summary>Show the transcript</summary><pre class="out" style="white-space:pre-wrap">@@TRANSCRIPT@@</pre></details>
   <h3>AI model comparison, plan critique and accept/reject log</h3>
-  <p><span class="todo">TODO: not done yet. Planned: a plan from one model, a critique by a second model, and an implementation by at least two models, with the comparison and the accept/reject reasons written here.</span></p>
+  <p>Claude (Sonnet 5.5, via Claude Code) wrote the plan and built the page. ChatGPT was then used as a second, independent model to critique the plan and the Claude conversation. Claude was shown that critique and the live page, and replied with what it would keep and change. The page itself was implemented by Claude only; ChatGPT reviewed but did not implement. The full conversation log, the ChatGPT critique and the accept/reject log are in <a href="ai-model-comparison-log.pdf">this PDF</a>.</p>
+  <p>In that PDF, the stripper-mode and publishing replies are headed &ldquo;Expected Claude response&rdquo;. They are expected text, not recorded output. This page has no stripper mode.</p>
+  <h4>Main findings of the ChatGPT critique</h4>
+  <p>It kept the overall concept and raised three issues. The original plan said the stage count rises sharply as the absorption factor A approaches 1; at A = 1 with &phi; = 0.95 the count is a finite 19, and the divergence is at A = &phi;, the minimum solvent condition. The &ldquo;Python only&rdquo; instruction conflicts with a static page that runs JavaScript in the browser. And some promised features, tests and checks were not shown with evidence.</p>
+  <h4>Accept and reject decisions</h4>
+  <table>
+    <tr><th>Decision</th><th>Items</th></tr>
+    <tr><td>Accepted</td><td>Single-page interactive site with a live calculator; dilute solute, linear equilibrium and countercurrent flow; Kremser equation with the A = 1 case; minimum solvent rate; operating and equilibrium lines with stage stepping; stage-by-stage numerical check; step-by-step derivation; textbook style; GitHub Pages.</td></tr>
+    <tr><td>Accepted with changes</td><td>Make the main graph stages against L/L_min; show the minimum solvent pinch; validate inputs; distinguish theoretical stages from real trays; show the numerical check results; explain the Python and JavaScript split; give the inputs behind the 51-stage example.</td></tr>
+    <tr><td>Rejected or deferred</td><td>The claim that stages rise sharply as A approaches 1; adding stripper mode before the absorber requirements are complete; decorative animation; claiming tests, browser checks or deployment succeeded without evidence; treating a number as verified without its inputs and an independent calculation.</td></tr>
+  </table>
+  <h4>Claude&rsquo;s reply to the critique</h4>
+  <p>After reading the live page, Claude said the stages-against-L/L_min graph, the A = 1 branch, the feasibility check, the linear-solve validation and the Python and JavaScript split were already in place, and that the stripper mode was out of scope. It listed what to change: fill the About tab, add the Kremser derivation, add a column or composition-profile view, record the inputs for the 51-stage figure (at the default inputs and L/L_min = 1.05 the count is about 20; 51 needs about 99.5 % recovery), add a sentence on ideal against real trays, and label the build-time sections as static. It could not check phone layout, chart rendering or the in-browser self-test.</p>
+  <h4>What I took from using two models</h4>
+  <p>Claude was used for planning, code and debugging. ChatGPT was used as an independent reviewer of the assumptions and the approach. The two gave different perspectives, so the first version of the plan was not accepted automatically.</p>
   <h3>What was and was not verified</h3>
   <p>Verified by tests: the Kremser equation against an independent linear solve of the stage balances; stage stepping against the Kremser stage count; the overall solute balance and the minimum solvent condition; the JavaScript port against Python values. Not verified: the page has not been compared with a textbook worked example or with real equilibrium data, and the example inputs are illustrative. The model assumes a dilute solute and linear equilibrium; stripping and non-dilute or curved equilibrium are not included.</p>
   <h3>Attribution</h3>
-  <p>The Kremser equation and stage-by-stage method are standard textbook material. <span class="todo">TODO: add the course textbook and any other references you used.</span> KaTeX is loaded from the jsDelivr CDN for the equations.</p>
+  <ul>
+    <li>Sarah Nazzal: project idea, scope and title decisions, prompts, review of the AI output, the presentation, and the accept/reject decisions.</li>
+    <li>Claude (Sonnet 5.5, via Claude Code): the plan, the Python reference, the tests, this page and its text, and debugging.</li>
+    <li>ChatGPT: independent critique of the project plan and approach.</li>
+  </ul>
+  <p>No textbook or other reference was used. KaTeX, the library that typesets the equations, is loaded from the jsDelivr CDN.</p>
 </div></section>
 </main>
 </div>

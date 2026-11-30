@@ -126,6 +126,7 @@ def main():
         "SOURCE_JS": hl(calc_js, JavascriptLexer()),
         "PYTEST": html.escape(pytest_output()),
         "PY_REF": py_ref(),
+        "TRANSCRIPT": html.escape((ROOT / "web/transcript.txt").read_text()),
         "JS": js,
     }
     page = tpl
