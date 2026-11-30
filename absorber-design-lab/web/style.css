@@ -88,3 +88,9 @@ p.next a:hover{border-bottom-color:var(--accent)}
 #col_play:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab.on{animation:none}}
 .charts + p.sub{margin-top:24px}
+
+.charts{gap:56px 48px}
+h3.ft{font-family:var(--sans);font-size:.95rem;font-weight:600;margin:0 0 8px}
+.colwrap{display:grid;grid-template-columns:1fr;gap:32px;margin:16px 0}
+@media(min-width:900px){.colwrap{grid-template-columns:1fr 1fr;gap:48px}}
+#col_note{max-width:75ch;margin-top:8px}

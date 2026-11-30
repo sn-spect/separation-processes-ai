@@ -1,7 +1,7 @@
 import math
 import numpy as np
 import pytest
-from absorber import (design, kremser_fraction, kremser_stages, step_stages,
+from absorber import (stage_transfers, design, kremser_fraction, kremser_stages, step_stages,
                       min_solvent_ratio, phi_from_spec)
 
 CASES = [
@@ -118,3 +118,16 @@ def test_stage_differences_are_geometric(A):
     x = np.concatenate(([x_in], matrix_liquid(N, A, m, y_in, x_in), [y_in / m]))
     d = np.diff(x)
     assert d[1:] == pytest.approx(A * d[:-1], rel=1e-9)
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_stage_transfers_add_up_to_overall_balance(case):
+    G, y_in, R, m, x_in, f = case
+    d = design(G, y_in, R, m, x_in, f)
+    rows = step_stages(y_in, d["y_out"], m, x_in, d["LG"])
+    t = stage_transfers(G, y_in, rows)
+    assert sum(t) == pytest.approx(G * (y_in - d["y_out"]), rel=1e-9)
+    assert all(v > 0 for v in t)
+    # every stage moves more solute than the one above it (A > 1 cases only)
+    if d["A"] > 1:
+        assert all(b >= a for a, b in zip(t[:-1], t[1:-1]))

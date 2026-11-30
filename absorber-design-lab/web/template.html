@@ -43,10 +43,10 @@
     <div class="card"><div class="v" id="c_xout"></div><div class="l">Outlet liquid, x_out</div><div class="s">mole fraction</div></div>
   </div>
   <div class="charts" id="charts">
-    <figure><div id="xy"></div><figcaption>Equilibrium line, operating line and the stepped stages. Stage 1 is at the left end, where solvent enters.</figcaption></figure>
-    <figure><div id="prof"></div><figcaption>Gas and liquid composition leaving each stage, from the top (stage 1) down. Gas leaves the top at y_out; fresh gas enters the bottom at y_in and liquid leaves the bottom stage in equilibrium with the gas leaving it.</figcaption></figure>
-    <figure><div id="nl"></div><figcaption>Stages needed against solvent rate for the current inlet, recovery and slope. The curve rises without limit as L approaches L_min.</figcaption></figure>
-    <figure><div id="rec"></div><figcaption>Recovery against number of ideal stages at the current solvent rate, from the Kremser equation. Each added stage removes less solute than the one before.</figcaption></figure>
+    <figure><h3 class="ft">Equilibrium line, operating line and stages</h3><div id="xy"></div><figcaption>Stage 1 is at the left end, where solvent enters.</figcaption></figure>
+    <figure><h3 class="ft">Composition leaving each stage</h3><div id="prof"></div><figcaption>From the top (stage 1) down. Gas leaves the top at y_out; fresh gas enters the bottom at y_in.</figcaption></figure>
+    <figure><h3 class="ft">Stages needed against solvent rate</h3><div id="nl"></div><figcaption>For the current inlet, recovery and slope. The curve rises without limit as L approaches L_min.</figcaption></figure>
+    <figure><h3 class="ft">Recovery against number of stages</h3><div id="rec"></div><figcaption>At the current solvent rate, from the Kremser equation. Each added stage removes less solute than the one before.</figcaption></figure>
   </div>
   <p class="sub" id="n_note"></p>
   <p class="sub">N counts ideal equilibrium stages, not trays. A real column needs more trays than N, because real trays do not reach equilibrium; this page does not model tray efficiency.</p>
@@ -57,7 +57,11 @@
   <h2>Column diagram</h2>
   <p class="prose">The absorber drawn with the stages from the App tab. Move the sliders on the left and the diagram updates.</p>
   <p><button id="col_play" type="button" aria-pressed="false">Pause flow</button></p>
-  <figure><div id="col"></div><figcaption id="col_note"></figcaption></figure>
+  <div class="colwrap">
+    <figure><h3 class="ft">Absorber column</h3><div id="col"></div></figure>
+    <figure><h3 class="ft">Solute moved in each stage</h3><div id="bars"></div></figure>
+  </div>
+  <p class="sub" id="col_note"></p>
   <p class="next"><a href="#theory" data-goto="theory">Next: Theory &rarr;</a></p>
 </section>
 

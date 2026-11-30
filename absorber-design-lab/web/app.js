@@ -25,6 +25,9 @@ function step_stages(y_in, y_out, m, x_in, L_over_G, max_stages = 500) {
   }
   return rows;
 }
+function stage_transfers(G, y_in, rows) {
+  return rows.map((row, i) => G * ((i === rows.length - 1 ? y_in : row[2]) - row[1]));
+}
 function design(G, y_in, recovery, m, x_in, L_factor) {
   const y_out = recovery_to_y_out(y_in, recovery);
   if (!(recovery > 0.0 && recovery < 1.0)) return { error: "Recovery must be between 0 and 1." };
@@ -139,7 +142,7 @@ function paintDots() {
 function frame(now) {
   const dt = ANIM.last == null ? 0 : Math.min(0.05, (now - ANIM.last) / 1000); ANIM.last = now;
   const vis = document.getElementById("column").classList.contains("on") && !document.hidden;
-  if (vis && ANIM.playing) { ANIM.sim += dt; paintDots(); }
+  if (vis) { if (ANIM.playing) { ANIM.sim += dt; paintDots(); paintXfer(); } if (ANIM.geom && ANIM.geom.barMax != null && (smoothBars(dt) || ANIM.barsDirty)) { paintBars(); ANIM.barsDirty = false; } }
   requestAnimationFrame(frame);
 }
 function setPlaying(on) {
@@ -160,6 +163,68 @@ function setNum(id, v, f) {
     NUM[id].raf = u < 1 ? requestAnimationFrame(step) : 0;
   };
   NUM[id].raf = requestAnimationFrame(step);
+}
+
+
+// ---------- solute transferred per stage: bars and crossing dots ----------
+ANIM.bars = { cur: [], tgt: [] };
+function renderBars() {
+  const g = ANIM.geom, p = g.p, r = g.r, n = g.idx.length, x0 = 34, maxLen = 250;
+  let s = `<svg viewBox="0 0 ${g.W} ${g.H}" width="100%" style="max-width:460px" role="img" aria-label="Solute moved from gas to liquid in each stage">`;
+  s += `<text x="${x0}" y="${g.topH - 14}" class="muted">Solute moved from gas to liquid (mol/s)</text>`;
+  g.idx.forEach((i, k) => {
+    const yc = g.yTop + (k + 0.5) * g.slotH;
+    s += `<line x1="${x0}" x2="${g.W - 8}" y1="${g.yTop + k * g.slotH}" y2="${g.yTop + k * g.slotH}" stroke="var(--rule)"/>`;
+    if (i === null) { s += `<text x="${x0 + 6}" y="${yc + 4}" class="muted">stages 5 to ${g.nS - 4}: average shown</text>`; return; }
+    s += `<text x="${x0 - 8}" y="${yc + 4}" text-anchor="end">${i + 1}</text>`;
+  });
+  s += `<line x1="${x0}" x2="${g.W - 8}" y1="${g.yBot}" y2="${g.yBot}" stroke="var(--rule)"/>`;
+  g.idx.forEach((i, k) => {
+    if (i === null) return;
+    const yc = g.yTop + (k + 0.5) * g.slotH;
+    s += `<rect id="bar${k}" x="${x0}" y="${yc - 8}" width="0" height="16" fill="var(--muted)"/><text id="barv${k}" x="${x0}" y="${yc + 4}"></text>`;
+  });
+  s += `<text x="${x0}" y="${g.yBot + 30}">Total, G (y_in − y_out) = ${sig(p.G * (p.y_in - r.y_out), 3)} mol/s</text>`;
+  s += `<text x="${x0}" y="${g.yBot + 46}" class="muted">Each stage's bar is G (y_(n+1) − y_n); the bars add to the total.</text>`;
+  s += "</svg>";
+  g.barMax = g.tMax; g.barLen = maxLen; g.barX0 = x0;
+  ANIM.bars.tgt = g.slotT.slice();
+  if (ANIM.bars.cur.length !== n) ANIM.bars.cur = ANIM.bars.tgt.slice();
+  return s;
+}
+function paintBars() {
+  const g = ANIM.geom; if (!g || g.barMax == null) return;
+  g.idx.forEach((i, k) => {
+    if (i === null) return;
+    const v = ANIM.bars.cur[k], w = g.barMax > 0 ? g.barLen * v / g.barMax : 0;
+    const bar = document.getElementById("bar" + k), tx = document.getElementById("barv" + k);
+    if (bar) bar.setAttribute("width", Math.max(0, w).toFixed(1));
+    if (tx) { tx.setAttribute("x", (g.barX0 + w + 6).toFixed(1)); tx.textContent = sig(v, 2); }
+  });
+}
+function smoothBars(dt) {
+  const a = 1 - Math.exp(-dt * 9); let moving = false;
+  ANIM.bars.cur = ANIM.bars.cur.map((c, k) => { const t = ANIM.bars.tgt[k], d = t - c; if (Math.abs(d) > 1e-6 * Math.max(1, Math.abs(t))) moving = true; return c + d * (Math.abs(d) < 1e-6 * Math.max(1, Math.abs(t)) ? 1 : a); });
+  return moving;
+}
+// dots that cross each stage from the gas lane to the liquid lane; more dots = more solute moved there
+function setupXfer() {
+  const g = ANIM.geom, ns = "http://www.w3.org/2000/svg", grp = document.getElementById("xferdots"); ANIM.xfer = [];
+  g.idx.forEach((i, k) => {
+    const n = g.tMax > 0 ? Math.max(1, Math.round(6 * g.slotT[k] / g.tMax)) : 1;
+    for (let j = 0; j < n; j++) {
+      const e = document.createElementNS(ns, "circle"); e.setAttribute("r", 2.4); e.setAttribute("fill", "var(--fg)"); grp.appendChild(e);
+      ANIM.xfer.push({ e, k, ph: j / n + k * 0.137, dy: ((j * 7) % 5 - 2) * 3.2 });
+    }
+  });
+}
+function paintXfer() {
+  const g = ANIM.geom; if (!g || !ANIM.xfer) return;
+  for (const d of ANIM.xfer) {
+    const ph = (((ANIM.sim / 1.6 + d.ph) % 1) + 1) % 1, yc = g.yTop + (d.k + 0.5) * g.slotH + d.dy;
+    d.e.setAttribute("cx", lerp(g.xg - 12, g.xl + 12, ph).toFixed(1)); d.e.setAttribute("cy", yc.toFixed(1));
+    d.e.setAttribute("fill-opacity", (0.75 * Math.sin(Math.PI * ph)).toFixed(2));
+  }
 }
 
 // ---------- column diagram ----------
@@ -186,8 +251,11 @@ function renderColumn(p, r, rows) {
   s += `<text x="${cx1 + 12}" y="${yTop - 8}" class="muted">leaving each stage</text>`;
   // streams
   s += `<g opacity="0.4">` + arrow(xl, 36, yTop, Q) + arrow(xg, yTop, 36, A) + arrow(xg, yBot + 60, yBot, A) + arrow(xl, yBot, yBot + 60, Q) + `</g>`;
-  s += `<g id="liqdots"></g><g id="gasdots"></g>`;
-  ANIM.geom = { yTop, yBot, slotH, idx, rows, nS, p, r, y0: 36, y1: yBot + 60, xl, xg };
+  s += `<g id="liqdots"></g><g id="gasdots"></g><g id="xferdots"></g>`;
+  const allT = stage_transfers(p.G, p.y_in, rows);
+  const hid = allT.slice(4, Math.max(4, nS - 4)), hidMean = hid.length ? hid.reduce((a, b) => a + b, 0) / hid.length : 0;
+  const slotT = idx.map(i => i === null ? hidMean : allT[i]);
+  ANIM.geom = { yTop, yBot, slotH, idx, rows, nS, p, r, y0: 36, y1: yBot + 60, xl, xg, slotT, tMax: Math.max(...slotT), H, W, topH };
   s += lines(xl - 20, 24, "end", Q, ["Solvent in", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(p.x_in, 4)}`]);
   s += lines(xg + 20, 24, "start", A, ["Treated gas out", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(r.y_out, 4)}`]);
   s += lines(xg + 20, yBot + 36, "start", A, ["Feed gas in", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(p.y_in, 4)}`]);
@@ -212,7 +280,7 @@ function render() {
   const r = design(p.G, p.y_in, p.recovery, p.m, p.x_in, p.f);
   const err = document.getElementById("err"), cards = document.getElementById("cards"), charts = document.getElementById("charts");
   const colEl = document.getElementById("col");
-  if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; colEl.innerHTML = `<p class="err">${r.error}</p>`; return; }
+  if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; colEl.innerHTML = `<p class="err">${r.error}</p>`; document.getElementById("bars").innerHTML = ""; ANIM.geom = null; return; }
   err.hidden = true; cards.hidden = charts.hidden = false;
   const set = (id, v) => document.getElementById(id).textContent = v;
   setNum("c_N", r.N, v => sig(v, 3)); set("c_Nint", String(r.N_int));
@@ -264,8 +332,9 @@ function render() {
     lines: [{ pts: rec, color: COLORS.op }],
     marks: [{ x: r.N, y: p.recovery * 100, label: `target ${fmt(p.recovery * 100, 1)} % at N = ${sig(r.N, 3)}`, anchor: half ? "end" : "start", below: true }],
   });
-  colEl.innerHTML = renderColumn(p, r, rows); setupDots();
-  document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute. Dots move at the same speed in both streams, and the spacing shows the flow rate: the larger flow has the closer dots. Darker dots carry more solute, so the gas thins out as it rises and the liquid darkens as it falls.`;
+  colEl.innerHTML = renderColumn(p, r, rows); setupDots(); setupXfer();
+  document.getElementById("bars").innerHTML = renderBars(); ANIM.barsDirty = true; paintBars(); paintXfer();
+  document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute. Dots move at the same speed in both streams, and the spacing shows the flow rate: the larger flow has the closer dots. Darker dots carry more solute, so the gas thins out as it rises and the liquid darkens as it falls. Grey dots crossing a stage show solute moving from the gas to the liquid; more dots means more solute moved in that stage.`;
   // composition leaving each stage (stage 1 = top)
   const nS = rows.length, gasPts = rows.map((row, i) => [i + 1, row[1]]), liqPts = rows.map((row, i) => [i + 1, row[0]]);
   const pmax = Math.max(p.y_in, ...liqPts.map(q => q[1])) * 1.08, pt = ticks(0, pmax, 5);
@@ -311,7 +380,7 @@ function selfTest() {
   for (const c of ref) {
     const [G, y_in, R, m, x_in, f] = c.in, d = design(G, y_in, R, m, x_in, f);
     const rows = step_stages(y_in, d.y_out, m, x_in, d.LG);
-    const pairs = [["N", d.N, c.N], ["L_min", d.L_min, c.L_min], ["A", d.A, c.A], ["x_out", d.x_out, c.x_out], ["N_int", d.N_int, c.N_int], ["steps", rows.length, c.steps], ["rec_int", 100 * kremser_fraction(d.A, d.N_int) * (y_in - m * x_in) / y_in, c.rec_int]];
+    const pairs = [["N", d.N, c.N], ["L_min", d.L_min, c.L_min], ["A", d.A, c.A], ["x_out", d.x_out, c.x_out], ["N_int", d.N_int, c.N_int], ["steps", rows.length, c.steps], ["xfer_first", stage_transfers(G, y_in, rows)[0], c.xfer_first], ["xfer_last", stage_transfers(G, y_in, rows)[rows.length - 1], c.xfer_last], ["rec_int", 100 * kremser_fraction(d.A, d.N_int) * (y_in - m * x_in) / y_in, c.rec_int]];
     for (const [k, a, b] of pairs) {
       const rel = Math.abs(a - b) / Math.max(Math.abs(b), 1e-300); worst = Math.max(worst, rel);
       if (rel > 1e-10) ok = false;

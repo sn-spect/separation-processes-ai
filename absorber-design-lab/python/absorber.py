@@ -61,6 +61,16 @@ def step_stages(y_in, y_out, m, x_in, L_over_G, max_stages=500):
     return rows
 
 
+def stage_transfers(G, y_in, rows):
+    """Solute moved from gas to liquid in each stage, mol/s: G (y_{n+1} - y_n).
+    The bottom stage receives the feed, so its entering gas is y_in, not the stepped y_{N+1}."""
+    out = []
+    for i, (x_n, y_n, y_next) in enumerate(rows):
+        enter = y_in if i == len(rows) - 1 else y_next
+        out.append(G * (enter - y_n))
+    return out
+
+
 def design(G, y_in, recovery, m, x_in, L_factor):
     """Full design. Returns a dict, or {'error': message} if infeasible."""
     y_out = recovery_to_y_out(y_in, recovery)

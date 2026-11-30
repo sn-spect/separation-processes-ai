@@ -95,6 +95,12 @@ p.next a:hover{border-bottom-color:var(--accent)}
 #col_play:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab.on{animation:none}}
 .charts + p.sub{margin-top:24px}
+
+.charts{gap:56px 48px}
+h3.ft{font-family:var(--sans);font-size:.95rem;font-weight:600;margin:0 0 8px}
+.colwrap{display:grid;grid-template-columns:1fr;gap:32px;margin:16px 0}
+@media(min-width:900px){.colwrap{grid-template-columns:1fr 1fr;gap:48px}}
+#col_note{max-width:75ch;margin-top:8px}
 </style>
 </head>
 <body>
@@ -133,10 +139,10 @@ p.next a:hover{border-bottom-color:var(--accent)}
     <div class="card"><div class="v" id="c_xout"></div><div class="l">Outlet liquid, x_out</div><div class="s">mole fraction</div></div>
   </div>
   <div class="charts" id="charts">
-    <figure><div id="xy"></div><figcaption>Equilibrium line, operating line and the stepped stages. Stage 1 is at the left end, where solvent enters.</figcaption></figure>
-    <figure><div id="prof"></div><figcaption>Gas and liquid composition leaving each stage, from the top (stage 1) down. Gas leaves the top at y_out; fresh gas enters the bottom at y_in and liquid leaves the bottom stage in equilibrium with the gas leaving it.</figcaption></figure>
-    <figure><div id="nl"></div><figcaption>Stages needed against solvent rate for the current inlet, recovery and slope. The curve rises without limit as L approaches L_min.</figcaption></figure>
-    <figure><div id="rec"></div><figcaption>Recovery against number of ideal stages at the current solvent rate, from the Kremser equation. Each added stage removes less solute than the one before.</figcaption></figure>
+    <figure><h3 class="ft">Equilibrium line, operating line and stages</h3><div id="xy"></div><figcaption>Stage 1 is at the left end, where solvent enters.</figcaption></figure>
+    <figure><h3 class="ft">Composition leaving each stage</h3><div id="prof"></div><figcaption>From the top (stage 1) down. Gas leaves the top at y_out; fresh gas enters the bottom at y_in.</figcaption></figure>
+    <figure><h3 class="ft">Stages needed against solvent rate</h3><div id="nl"></div><figcaption>For the current inlet, recovery and slope. The curve rises without limit as L approaches L_min.</figcaption></figure>
+    <figure><h3 class="ft">Recovery against number of stages</h3><div id="rec"></div><figcaption>At the current solvent rate, from the Kremser equation. Each added stage removes less solute than the one before.</figcaption></figure>
   </div>
   <p class="sub" id="n_note"></p>
   <p class="sub">N counts ideal equilibrium stages, not trays. A real column needs more trays than N, because real trays do not reach equilibrium; this page does not model tray efficiency.</p>
@@ -147,7 +153,11 @@ p.next a:hover{border-bottom-color:var(--accent)}
   <h2>Column diagram</h2>
   <p class="prose">The absorber drawn with the stages from the App tab. Move the sliders on the left and the diagram updates.</p>
   <p><button id="col_play" type="button" aria-pressed="false">Pause flow</button></p>
-  <figure><div id="col"></div><figcaption id="col_note"></figcaption></figure>
+  <div class="colwrap">
+    <figure><h3 class="ft">Absorber column</h3><div id="col"></div></figure>
+    <figure><h3 class="ft">Solute moved in each stage</h3><div id="bars"></div></figure>
+  </div>
+  <p class="sub" id="col_note"></p>
   <p class="next"><a href="#theory" data-goto="theory">Next: Theory &rarr;</a></p>
 </section>
 
@@ -342,6 +352,16 @@ recovery = 0.9611</pre>
     <span class="k">return</span> <span class="n">rows</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">stage_transfers</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">y_in</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Solute moved from gas to liquid in each stage, mol/s: G (y_{n+1} - y_n).</span>
+<span class="sd">    The bottom stage receives the feed, so its entering gas is y_in, not the stepped y_{N+1}."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">x_n</span><span class="p">,</span> <span class="n">y_n</span><span class="p">,</span> <span class="n">y_next</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="n">enter</span> <span class="o">=</span> <span class="n">y_in</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">y_next</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">G</span> <span class="o">*</span> <span class="p">(</span><span class="n">enter</span> <span class="o">-</span> <span class="n">y_n</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">design</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">y_in</span><span class="p">,</span> <span class="n">recovery</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">x_in</span><span class="p">,</span> <span class="n">L_factor</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Full design. Returns a dict, or {'error': message} if infeasible."""</span>
     <span class="n">y_out</span> <span class="o">=</span> <span class="n">recovery_to_y_out</span><span class="p">(</span><span class="n">y_in</span><span class="p">,</span> <span class="n">recovery</span><span class="p">)</span>
@@ -390,6 +410,9 @@ recovery = 0.9611</pre>
 <span class="w">  </span><span class="p">}</span>
 <span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">rows</span><span class="p">;</span>
 <span class="p">}</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">stage_transfers</span><span class="p">(</span><span class="nx">G</span><span class="p">,</span><span class="w"> </span><span class="nx">y_in</span><span class="p">,</span><span class="w"> </span><span class="nx">rows</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">rows</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">row</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">G</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">((</span><span class="nx">i</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">rows</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">y_in</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">row</span><span class="p">[</span><span class="mf">2</span><span class="p">])</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">row</span><span class="p">[</span><span class="mf">1</span><span class="p">]));</span>
+<span class="p">}</span>
 <span class="kd">function</span><span class="w"> </span><span class="nx">design</span><span class="p">(</span><span class="nx">G</span><span class="p">,</span><span class="w"> </span><span class="nx">y_in</span><span class="p">,</span><span class="w"> </span><span class="nx">recovery</span><span class="p">,</span><span class="w"> </span><span class="nx">m</span><span class="p">,</span><span class="w"> </span><span class="nx">x_in</span><span class="p">,</span><span class="w"> </span><span class="nx">L_factor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">y_out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">recovery_to_y_out</span><span class="p">(</span><span class="nx">y_in</span><span class="p">,</span><span class="w"> </span><span class="nx">recovery</span><span class="p">);</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="nx">recovery</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">recovery</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1.0</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"Recovery must be between 0 and 1."</span><span class="w"> </span><span class="p">};</span>
@@ -409,47 +432,52 @@ recovery = 0.9611</pre>
   <h2>Tests</h2>
   <h3>pytest, run when the page was built</h3>
   <pre class="out">============================= test session starts ==============================
-collecting ... collected 39 items
+collecting ... collected 44 items
 test_absorber.py::test_kremser_matches_matrix_solution[0.5-1] PASSED     [  2%]
-test_absorber.py::test_kremser_matches_matrix_solution[0.5-2] PASSED     [  5%]
-test_absorber.py::test_kremser_matches_matrix_solution[0.5-5] PASSED     [  7%]
-test_absorber.py::test_kremser_matches_matrix_solution[0.5-9] PASSED     [ 10%]
-test_absorber.py::test_kremser_matches_matrix_solution[1.0-1] PASSED     [ 12%]
-test_absorber.py::test_kremser_matches_matrix_solution[1.0-2] PASSED     [ 15%]
-test_absorber.py::test_kremser_matches_matrix_solution[1.0-5] PASSED     [ 17%]
-test_absorber.py::test_kremser_matches_matrix_solution[1.0-9] PASSED     [ 20%]
-test_absorber.py::test_kremser_matches_matrix_solution[1.7-1] PASSED     [ 23%]
-test_absorber.py::test_kremser_matches_matrix_solution[1.7-2] PASSED     [ 25%]
-test_absorber.py::test_kremser_matches_matrix_solution[1.7-5] PASSED     [ 28%]
-test_absorber.py::test_kremser_matches_matrix_solution[1.7-9] PASSED     [ 30%]
-test_absorber.py::test_kremser_matches_matrix_solution[4.0-1] PASSED     [ 33%]
-test_absorber.py::test_kremser_matches_matrix_solution[4.0-2] PASSED     [ 35%]
-test_absorber.py::test_kremser_matches_matrix_solution[4.0-5] PASSED     [ 38%]
-test_absorber.py::test_kremser_matches_matrix_solution[4.0-9] PASSED     [ 41%]
-test_absorber.py::test_stages_inverts_fraction[0.5] PASSED               [ 43%]
-test_absorber.py::test_stages_inverts_fraction[1.0] PASSED               [ 46%]
-test_absorber.py::test_stages_inverts_fraction[1.7] PASSED               [ 48%]
-test_absorber.py::test_stages_inverts_fraction[4.0] PASSED               [ 51%]
-test_absorber.py::test_stepping_agrees_with_kremser[case0] PASSED        [ 53%]
-test_absorber.py::test_stepping_agrees_with_kremser[case1] PASSED        [ 56%]
-test_absorber.py::test_stepping_agrees_with_kremser[case2] PASSED        [ 58%]
-test_absorber.py::test_stepping_agrees_with_kremser[case3] PASSED        [ 61%]
-test_absorber.py::test_stepping_agrees_with_kremser[case4] PASSED        [ 64%]
-test_absorber.py::test_integer_N_closes_exactly PASSED                   [ 66%]
-test_absorber.py::test_overall_balance_and_minimum_solvent[case0] PASSED [ 69%]
-test_absorber.py::test_overall_balance_and_minimum_solvent[case1] PASSED [ 71%]
-test_absorber.py::test_overall_balance_and_minimum_solvent[case2] PASSED [ 74%]
-test_absorber.py::test_overall_balance_and_minimum_solvent[case3] PASSED [ 76%]
-test_absorber.py::test_overall_balance_and_minimum_solvent[case4] PASSED [ 79%]
-test_absorber.py::test_stages_grow_toward_minimum_solvent PASSED         [ 82%]
-test_absorber.py::test_infeasible_inputs_report_error PASSED             [ 84%]
-test_absorber.py::test_solvent_at_or_below_minimum_is_an_error PASSED    [ 87%]
-test_absorber.py::test_borderline_feasibility_is_an_error_not_nan PASSED [ 89%]
-test_absorber.py::test_stage_differences_are_geometric[0.5] PASSED       [ 92%]
-test_absorber.py::test_stage_differences_are_geometric[1.0] PASSED       [ 94%]
-test_absorber.py::test_stage_differences_are_geometric[1.7] PASSED       [ 97%]
-test_absorber.py::test_stage_differences_are_geometric[4.0] PASSED       [100%]
-============================== 39 passed in 0.08s ==============================</pre>
+test_absorber.py::test_kremser_matches_matrix_solution[0.5-2] PASSED     [  4%]
+test_absorber.py::test_kremser_matches_matrix_solution[0.5-5] PASSED     [  6%]
+test_absorber.py::test_kremser_matches_matrix_solution[0.5-9] PASSED     [  9%]
+test_absorber.py::test_kremser_matches_matrix_solution[1.0-1] PASSED     [ 11%]
+test_absorber.py::test_kremser_matches_matrix_solution[1.0-2] PASSED     [ 13%]
+test_absorber.py::test_kremser_matches_matrix_solution[1.0-5] PASSED     [ 15%]
+test_absorber.py::test_kremser_matches_matrix_solution[1.0-9] PASSED     [ 18%]
+test_absorber.py::test_kremser_matches_matrix_solution[1.7-1] PASSED     [ 20%]
+test_absorber.py::test_kremser_matches_matrix_solution[1.7-2] PASSED     [ 22%]
+test_absorber.py::test_kremser_matches_matrix_solution[1.7-5] PASSED     [ 25%]
+test_absorber.py::test_kremser_matches_matrix_solution[1.7-9] PASSED     [ 27%]
+test_absorber.py::test_kremser_matches_matrix_solution[4.0-1] PASSED     [ 29%]
+test_absorber.py::test_kremser_matches_matrix_solution[4.0-2] PASSED     [ 31%]
+test_absorber.py::test_kremser_matches_matrix_solution[4.0-5] PASSED     [ 34%]
+test_absorber.py::test_kremser_matches_matrix_solution[4.0-9] PASSED     [ 36%]
+test_absorber.py::test_stages_inverts_fraction[0.5] PASSED               [ 38%]
+test_absorber.py::test_stages_inverts_fraction[1.0] PASSED               [ 40%]
+test_absorber.py::test_stages_inverts_fraction[1.7] PASSED               [ 43%]
+test_absorber.py::test_stages_inverts_fraction[4.0] PASSED               [ 45%]
+test_absorber.py::test_stepping_agrees_with_kremser[case0] PASSED        [ 47%]
+test_absorber.py::test_stepping_agrees_with_kremser[case1] PASSED        [ 50%]
+test_absorber.py::test_stepping_agrees_with_kremser[case2] PASSED        [ 52%]
+test_absorber.py::test_stepping_agrees_with_kremser[case3] PASSED        [ 54%]
+test_absorber.py::test_stepping_agrees_with_kremser[case4] PASSED        [ 56%]
+test_absorber.py::test_integer_N_closes_exactly PASSED                   [ 59%]
+test_absorber.py::test_overall_balance_and_minimum_solvent[case0] PASSED [ 61%]
+test_absorber.py::test_overall_balance_and_minimum_solvent[case1] PASSED [ 63%]
+test_absorber.py::test_overall_balance_and_minimum_solvent[case2] PASSED [ 65%]
+test_absorber.py::test_overall_balance_and_minimum_solvent[case3] PASSED [ 68%]
+test_absorber.py::test_overall_balance_and_minimum_solvent[case4] PASSED [ 70%]
+test_absorber.py::test_stages_grow_toward_minimum_solvent PASSED         [ 72%]
+test_absorber.py::test_infeasible_inputs_report_error PASSED             [ 75%]
+test_absorber.py::test_solvent_at_or_below_minimum_is_an_error PASSED    [ 77%]
+test_absorber.py::test_borderline_feasibility_is_an_error_not_nan PASSED [ 79%]
+test_absorber.py::test_stage_differences_are_geometric[0.5] PASSED       [ 81%]
+test_absorber.py::test_stage_differences_are_geometric[1.0] PASSED       [ 84%]
+test_absorber.py::test_stage_differences_are_geometric[1.7] PASSED       [ 86%]
+test_absorber.py::test_stage_differences_are_geometric[4.0] PASSED       [ 88%]
+test_absorber.py::test_stage_transfers_add_up_to_overall_balance[case0] PASSED [ 90%]
+test_absorber.py::test_stage_transfers_add_up_to_overall_balance[case1] PASSED [ 93%]
+test_absorber.py::test_stage_transfers_add_up_to_overall_balance[case2] PASSED [ 95%]
+test_absorber.py::test_stage_transfers_add_up_to_overall_balance[case3] PASSED [ 97%]
+test_absorber.py::test_stage_transfers_add_up_to_overall_balance[case4] PASSED [100%]
+============================== 44 passed in 0.10s ==============================</pre>
   <p>The reference is tested against an independent linear solve of the stage balances, not only against itself. See the Theory tab, last section.</p>
   <h3>JavaScript against Python, run in your browser now</h3>
   <p>Reference values were computed by the Python code at build time and embedded in the page. The JavaScript recomputes them on load.</p>
@@ -636,7 +664,7 @@ test_absorber.py::test_stage_differences_are_geometric[4.0] PASSED       [100%]
 </div></section>
 </main>
 </div>
-<script>window.PY_REF = [{"in": [100, 0.05, 0.95, 0.8, 0.0, 1.5], "N": 5.356496229771721, "L_min": 76.0, "A": 1.425, "x_out": 0.041666666666666664, "N_int": 6, "steps": 6, "rec_int": 96.11224093784595}, {"in": [100, 0.02, 0.99, 2.0, 0.0, 1.2], "N": 16.3312868011339, "L_min": 198.00000000000003, "A": 1.1880000000000002, "x_out": 0.008333333333333333, "N_int": 17, "steps": 17, "rec_int": 99.11394055232675}, {"in": [50, 0.1, 0.9, 0.3, 0.0, 2.5], "N": 2.2095112913514554, "L_min": 13.5, "A": 2.25, "x_out": 0.13333333333333336, "N_int": 3, "steps": 3, "rec_int": 94.92466296590007}, {"in": [100, 0.05, 0.95, 0.8, 0.001, 1.5], "N": 6.121106575921848, "L_min": 77.23577235772358, "A": 1.448170731707317, "x_out": 0.042, "N_int": 7, "steps": 7, "rec_int": 95.99601331270965}, {"in": [100, 0.05, 0.8, 1.0, 0.0, 1.0001], "N": 34.078556584016944, "L_min": 80.00000000000001, "A": 0.8000800000000001, "x_out": 0.04999500049995001, "N_int": 35, "steps": 35, "rec_int": 80.00148670685914}, {"in": [200, 0.15, 0.995, 0.25, 0.0, 4.0], "N": 3.6275256968550975, "L_min": 49.75, "A": 3.98, "x_out": 0.15, "N_int": 4, "steps": 4, "rec_int": 99.70129946456314}, {"in": [100, 0.05, 0.9, 1.0, 0.0, 1.05], "N": 13.11530378031309, "L_min": 90.0, "A": 0.945, "x_out": 0.04761904761904763, "N_int": 14, "steps": 14, "rec_int": 90.38406269680955}];</script>
+<script>window.PY_REF = [{"in": [100, 0.05, 0.95, 0.8, 0.0, 1.5], "xfer_first": 0.3562500000000003, "xfer_last": 0.6628493725585924, "N": 5.356496229771721, "L_min": 76.0, "A": 1.425, "x_out": 0.041666666666666664, "N_int": 6, "steps": 6, "rec_int": 96.11224093784595}, {"in": [100, 0.02, 0.99, 2.0, 0.0, 1.2], "xfer_first": 0.023760000000000028, "xfer_last": 0.11684773277357806, "N": 16.3312868011339, "L_min": 198.00000000000003, "A": 1.1880000000000002, "x_out": 0.008333333333333333, "N_int": 17, "steps": 17, "rec_int": 99.11394055232675}, {"in": [50, 0.1, 0.9, 0.3, 0.0, 2.5], "xfer_first": 1.1250000000000002, "xfer_last": 0.84375, "N": 2.2095112913514554, "L_min": 13.5, "A": 2.25, "x_out": 0.13333333333333336, "N_int": 3, "steps": 3, "rec_int": 94.92466296590007}, {"in": [100, 0.05, 0.95, 0.8, 0.001, 1.5], "xfer_first": 0.2461890243902442, "xfer_last": 0.23240271082229785, "N": 6.121106575921848, "L_min": 77.23577235772358, "A": 1.448170731707317, "x_out": 0.042, "N_int": 7, "steps": 7, "rec_int": 95.99601331270965}, {"in": [100, 0.05, 0.8, 1.0, 0.0, 1.0001], "xfer_first": 0.8000799999999999, "xfer_last": 3.5366031456152136e-05, "N": 34.078556584016944, "L_min": 80.00000000000001, "A": 0.8000800000000001, "x_out": 0.04999500049995001, "N_int": 35, "steps": 35, "rec_int": 80.00148670685914}, {"in": [200, 0.15, 0.995, 0.25, 0.0, 4.0], "xfer_first": 0.5970000000000005, "xfer_last": 17.420221199999986, "N": 3.6275256968550975, "L_min": 49.75, "A": 3.98, "x_out": 0.15, "N_int": 4, "steps": 4, "rec_int": 99.70129946456314}, {"in": [100, 0.05, 0.9, 1.0, 0.0, 1.05], "xfer_first": 0.4724999999999998, "xfer_last": 0.02677129776310072, "N": 13.11530378031309, "L_min": 90.0, "A": 0.945, "x_out": 0.04761904761904763, "N_int": 14, "steps": 14, "rec_int": 90.38406269680955}];</script>
 <script>"use strict";
 // JavaScript port of python/absorber.py: same function names, same order of operations.
 const MINUS = "−", THIN = " ";
@@ -663,6 +691,9 @@ function step_stages(y_in, y_out, m, x_in, L_over_G, max_stages = 500) {
     y_n = y_next;
   }
   return rows;
+}
+function stage_transfers(G, y_in, rows) {
+  return rows.map((row, i) => G * ((i === rows.length - 1 ? y_in : row[2]) - row[1]));
 }
 function design(G, y_in, recovery, m, x_in, L_factor) {
   const y_out = recovery_to_y_out(y_in, recovery);
@@ -778,7 +809,7 @@ function paintDots() {
 function frame(now) {
   const dt = ANIM.last == null ? 0 : Math.min(0.05, (now - ANIM.last) / 1000); ANIM.last = now;
   const vis = document.getElementById("column").classList.contains("on") && !document.hidden;
-  if (vis && ANIM.playing) { ANIM.sim += dt; paintDots(); }
+  if (vis) { if (ANIM.playing) { ANIM.sim += dt; paintDots(); paintXfer(); } if (ANIM.geom && ANIM.geom.barMax != null && (smoothBars(dt) || ANIM.barsDirty)) { paintBars(); ANIM.barsDirty = false; } }
   requestAnimationFrame(frame);
 }
 function setPlaying(on) {
@@ -799,6 +830,68 @@ function setNum(id, v, f) {
     NUM[id].raf = u < 1 ? requestAnimationFrame(step) : 0;
   };
   NUM[id].raf = requestAnimationFrame(step);
+}
+
+
+// ---------- solute transferred per stage: bars and crossing dots ----------
+ANIM.bars = { cur: [], tgt: [] };
+function renderBars() {
+  const g = ANIM.geom, p = g.p, r = g.r, n = g.idx.length, x0 = 34, maxLen = 250;
+  let s = `<svg viewBox="0 0 ${g.W} ${g.H}" width="100%" style="max-width:460px" role="img" aria-label="Solute moved from gas to liquid in each stage">`;
+  s += `<text x="${x0}" y="${g.topH - 14}" class="muted">Solute moved from gas to liquid (mol/s)</text>`;
+  g.idx.forEach((i, k) => {
+    const yc = g.yTop + (k + 0.5) * g.slotH;
+    s += `<line x1="${x0}" x2="${g.W - 8}" y1="${g.yTop + k * g.slotH}" y2="${g.yTop + k * g.slotH}" stroke="var(--rule)"/>`;
+    if (i === null) { s += `<text x="${x0 + 6}" y="${yc + 4}" class="muted">stages 5 to ${g.nS - 4}: average shown</text>`; return; }
+    s += `<text x="${x0 - 8}" y="${yc + 4}" text-anchor="end">${i + 1}</text>`;
+  });
+  s += `<line x1="${x0}" x2="${g.W - 8}" y1="${g.yBot}" y2="${g.yBot}" stroke="var(--rule)"/>`;
+  g.idx.forEach((i, k) => {
+    if (i === null) return;
+    const yc = g.yTop + (k + 0.5) * g.slotH;
+    s += `<rect id="bar${k}" x="${x0}" y="${yc - 8}" width="0" height="16" fill="var(--muted)"/><text id="barv${k}" x="${x0}" y="${yc + 4}"></text>`;
+  });
+  s += `<text x="${x0}" y="${g.yBot + 30}">Total, G (y_in − y_out) = ${sig(p.G * (p.y_in - r.y_out), 3)} mol/s</text>`;
+  s += `<text x="${x0}" y="${g.yBot + 46}" class="muted">Each stage's bar is G (y_(n+1) − y_n); the bars add to the total.</text>`;
+  s += "</svg>";
+  g.barMax = g.tMax; g.barLen = maxLen; g.barX0 = x0;
+  ANIM.bars.tgt = g.slotT.slice();
+  if (ANIM.bars.cur.length !== n) ANIM.bars.cur = ANIM.bars.tgt.slice();
+  return s;
+}
+function paintBars() {
+  const g = ANIM.geom; if (!g || g.barMax == null) return;
+  g.idx.forEach((i, k) => {
+    if (i === null) return;
+    const v = ANIM.bars.cur[k], w = g.barMax > 0 ? g.barLen * v / g.barMax : 0;
+    const bar = document.getElementById("bar" + k), tx = document.getElementById("barv" + k);
+    if (bar) bar.setAttribute("width", Math.max(0, w).toFixed(1));
+    if (tx) { tx.setAttribute("x", (g.barX0 + w + 6).toFixed(1)); tx.textContent = sig(v, 2); }
+  });
+}
+function smoothBars(dt) {
+  const a = 1 - Math.exp(-dt * 9); let moving = false;
+  ANIM.bars.cur = ANIM.bars.cur.map((c, k) => { const t = ANIM.bars.tgt[k], d = t - c; if (Math.abs(d) > 1e-6 * Math.max(1, Math.abs(t))) moving = true; return c + d * (Math.abs(d) < 1e-6 * Math.max(1, Math.abs(t)) ? 1 : a); });
+  return moving;
+}
+// dots that cross each stage from the gas lane to the liquid lane; more dots = more solute moved there
+function setupXfer() {
+  const g = ANIM.geom, ns = "http://www.w3.org/2000/svg", grp = document.getElementById("xferdots"); ANIM.xfer = [];
+  g.idx.forEach((i, k) => {
+    const n = g.tMax > 0 ? Math.max(1, Math.round(6 * g.slotT[k] / g.tMax)) : 1;
+    for (let j = 0; j < n; j++) {
+      const e = document.createElementNS(ns, "circle"); e.setAttribute("r", 2.4); e.setAttribute("fill", "var(--fg)"); grp.appendChild(e);
+      ANIM.xfer.push({ e, k, ph: j / n + k * 0.137, dy: ((j * 7) % 5 - 2) * 3.2 });
+    }
+  });
+}
+function paintXfer() {
+  const g = ANIM.geom; if (!g || !ANIM.xfer) return;
+  for (const d of ANIM.xfer) {
+    const ph = (((ANIM.sim / 1.6 + d.ph) % 1) + 1) % 1, yc = g.yTop + (d.k + 0.5) * g.slotH + d.dy;
+    d.e.setAttribute("cx", lerp(g.xg - 12, g.xl + 12, ph).toFixed(1)); d.e.setAttribute("cy", yc.toFixed(1));
+    d.e.setAttribute("fill-opacity", (0.75 * Math.sin(Math.PI * ph)).toFixed(2));
+  }
 }
 
 // ---------- column diagram ----------
@@ -825,8 +918,11 @@ function renderColumn(p, r, rows) {
   s += `<text x="${cx1 + 12}" y="${yTop - 8}" class="muted">leaving each stage</text>`;
   // streams
   s += `<g opacity="0.4">` + arrow(xl, 36, yTop, Q) + arrow(xg, yTop, 36, A) + arrow(xg, yBot + 60, yBot, A) + arrow(xl, yBot, yBot + 60, Q) + `</g>`;
-  s += `<g id="liqdots"></g><g id="gasdots"></g>`;
-  ANIM.geom = { yTop, yBot, slotH, idx, rows, nS, p, r, y0: 36, y1: yBot + 60, xl, xg };
+  s += `<g id="liqdots"></g><g id="gasdots"></g><g id="xferdots"></g>`;
+  const allT = stage_transfers(p.G, p.y_in, rows);
+  const hid = allT.slice(4, Math.max(4, nS - 4)), hidMean = hid.length ? hid.reduce((a, b) => a + b, 0) / hid.length : 0;
+  const slotT = idx.map(i => i === null ? hidMean : allT[i]);
+  ANIM.geom = { yTop, yBot, slotH, idx, rows, nS, p, r, y0: 36, y1: yBot + 60, xl, xg, slotT, tMax: Math.max(...slotT), H, W, topH };
   s += lines(xl - 20, 24, "end", Q, ["Solvent in", `L = ${sig(r.L, 3)} mol/s`, `x = ${fmt(p.x_in, 4)}`]);
   s += lines(xg + 20, 24, "start", A, ["Treated gas out", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(r.y_out, 4)}`]);
   s += lines(xg + 20, yBot + 36, "start", A, ["Feed gas in", `G = ${sig(p.G, 3)} mol/s`, `y = ${fmt(p.y_in, 4)}`]);
@@ -851,7 +947,7 @@ function render() {
   const r = design(p.G, p.y_in, p.recovery, p.m, p.x_in, p.f);
   const err = document.getElementById("err"), cards = document.getElementById("cards"), charts = document.getElementById("charts");
   const colEl = document.getElementById("col");
-  if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; colEl.innerHTML = `<p class="err">${r.error}</p>`; return; }
+  if (r.error) { err.textContent = r.error; err.hidden = false; cards.hidden = charts.hidden = true; colEl.innerHTML = `<p class="err">${r.error}</p>`; document.getElementById("bars").innerHTML = ""; ANIM.geom = null; return; }
   err.hidden = true; cards.hidden = charts.hidden = false;
   const set = (id, v) => document.getElementById(id).textContent = v;
   setNum("c_N", r.N, v => sig(v, 3)); set("c_Nint", String(r.N_int));
@@ -903,8 +999,9 @@ function render() {
     lines: [{ pts: rec, color: COLORS.op }],
     marks: [{ x: r.N, y: p.recovery * 100, label: `target ${fmt(p.recovery * 100, 1)} % at N = ${sig(r.N, 3)}`, anchor: half ? "end" : "start", below: true }],
   });
-  colEl.innerHTML = renderColumn(p, r, rows); setupDots();
-  document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute. Dots move at the same speed in both streams, and the spacing shows the flow rate: the larger flow has the closer dots. Darker dots carry more solute, so the gas thins out as it rises and the liquid darkens as it falls.`;
+  colEl.innerHTML = renderColumn(p, r, rows); setupDots(); setupXfer();
+  document.getElementById("bars").innerHTML = renderBars(); ANIM.barsDirty = true; paintBars(); paintXfer();
+  document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute. Dots move at the same speed in both streams, and the spacing shows the flow rate: the larger flow has the closer dots. Darker dots carry more solute, so the gas thins out as it rises and the liquid darkens as it falls. Grey dots crossing a stage show solute moving from the gas to the liquid; more dots means more solute moved in that stage.`;
   // composition leaving each stage (stage 1 = top)
   const nS = rows.length, gasPts = rows.map((row, i) => [i + 1, row[1]]), liqPts = rows.map((row, i) => [i + 1, row[0]]);
   const pmax = Math.max(p.y_in, ...liqPts.map(q => q[1])) * 1.08, pt = ticks(0, pmax, 5);
@@ -950,7 +1047,7 @@ function selfTest() {
   for (const c of ref) {
     const [G, y_in, R, m, x_in, f] = c.in, d = design(G, y_in, R, m, x_in, f);
     const rows = step_stages(y_in, d.y_out, m, x_in, d.LG);
-    const pairs = [["N", d.N, c.N], ["L_min", d.L_min, c.L_min], ["A", d.A, c.A], ["x_out", d.x_out, c.x_out], ["N_int", d.N_int, c.N_int], ["steps", rows.length, c.steps], ["rec_int", 100 * kremser_fraction(d.A, d.N_int) * (y_in - m * x_in) / y_in, c.rec_int]];
+    const pairs = [["N", d.N, c.N], ["L_min", d.L_min, c.L_min], ["A", d.A, c.A], ["x_out", d.x_out, c.x_out], ["N_int", d.N_int, c.N_int], ["steps", rows.length, c.steps], ["xfer_first", stage_transfers(G, y_in, rows)[0], c.xfer_first], ["xfer_last", stage_transfers(G, y_in, rows)[rows.length - 1], c.xfer_last], ["rec_int", 100 * kremser_fraction(d.A, d.N_int) * (y_in - m * x_in) / y_in, c.rec_int]];
     for (const [k, a, b] of pairs) {
       const rel = Math.abs(a - b) / Math.max(Math.abs(b), 1e-300); worst = Math.max(worst, rel);
       if (rel > 1e-10) ok = false;
