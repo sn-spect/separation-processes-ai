@@ -65,6 +65,8 @@ th,td{border-bottom:1px solid var(--rule);padding:4px 12px 4px 0;text-align:left
 .prose{min-width:0}
 #selftest{overflow-x:auto}
 .tbl{max-height:340px;overflow:auto}
+pre.transcript{white-space:pre-wrap;max-height:420px;overflow:auto;font-size:.85rem;border:1px solid var(--rule,#ccc);padding:10px}
+details summary{cursor:pointer}
 .tbl th{position:sticky;top:0;background:var(--bg)}
 .hl .k{font-weight:600}.hl .c1{color:var(--muted)}.hl .s,.hl .s1,.hl .s2{color:var(--eq)}.hl .mi,.hl .mf{color:var(--accent)}
 @media(max-width:760px){
