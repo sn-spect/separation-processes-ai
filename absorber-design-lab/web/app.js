@@ -359,7 +359,7 @@ function showTab(id) {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === id));
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
   try { history.replaceState(null, "", "#" + id); } catch (e) { }
-  const bar = document.querySelector("nav.tabs"); if (bar && window.scrollY > bar.offsetTop) window.scrollTo({ top: Math.max(0, bar.offsetTop - 8) });
+  const ban = document.querySelector("header.banner"); if (ban && window.scrollY > ban.offsetHeight) window.scrollTo({ top: ban.offsetHeight });
 }
 function setupToc() {
   document.querySelectorAll("nav.toc").forEach(nav => {
