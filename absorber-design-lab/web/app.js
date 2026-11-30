@@ -75,7 +75,7 @@ function chart(el, o) {
   }
   for (const k of o.marks || []) {
     s += `<circle cx="${sx(k.x)}" cy="${sy(k.y)}" r="4" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>`;
-    if (k.label) s += `<text x="${sx(k.x) + 8}" y="${sy(k.y) - 6}">${k.label}</text>`;
+    if (k.label) s += `<text x="${sx(k.x) + (k.anchor === "end" ? -8 : 8)}" y="${sy(k.y) + (k.below ? 16 : -6)}" text-anchor="${k.anchor || "start"}">${k.label}</text>`;
   }
   el.innerHTML = s + "</svg>";
 }
@@ -253,6 +253,17 @@ function render() {
     xlab: "Solvent rate relative to minimum, L/L_min (–)", ylab: "Ideal stages, N (–)", xr: [1, 4], yr: [0, nt[nt.length - 1]],
     lines: [{ pts: clipped, color: COLORS.op }], marks: [{ x: p.f, y: r.N, label: "current" }],
   });
+  // recovery against number of ideal stages at the current solvent rate (Kremser, Eq. 11)
+  const recAt = n => 100 * kremser_fraction(r.A, n) * (p.y_in - p.m * p.x_in) / p.y_in;
+  const recMax = Math.max(2 * r.N, r.N_int + 2, 4), recT = ticks(0, recMax, 5), recX = recT[recT.length - 1] >= recMax ? recT[recT.length - 1] : recT[recT.length - 1] + niceStep(recMax, 5);
+  const rec = []; for (let i = 0; i <= 120; i++) { const n = recX * i / 120; rec.push([n, recAt(n)]); }
+  const half = r.N > recX * 0.6;
+  chart(document.getElementById("rec"), {
+    aria: "Recovery against number of ideal stages",
+    xlab: "Ideal stages, N (\u2013)", ylab: "Recovery, R (%)", xr: [0, recX], yr: [0, 100],
+    lines: [{ pts: rec, color: COLORS.op }],
+    marks: [{ x: r.N, y: p.recovery * 100, label: `target ${fmt(p.recovery * 100, 1)} % at N = ${sig(r.N, 3)}`, anchor: half ? "end" : "start", below: true }],
+  });
   colEl.innerHTML = renderColumn(p, r, rows); setupDots();
   document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute. Dots move at the same speed in both streams, and the spacing shows the flow rate: the larger flow has the closer dots. Darker dots carry more solute, so the gas thins out as it rises and the liquid darkens as it falls.`;
   // composition leaving each stage (stage 1 = top)
@@ -300,7 +311,7 @@ function selfTest() {
   for (const c of ref) {
     const [G, y_in, R, m, x_in, f] = c.in, d = design(G, y_in, R, m, x_in, f);
     const rows = step_stages(y_in, d.y_out, m, x_in, d.LG);
-    const pairs = [["N", d.N, c.N], ["L_min", d.L_min, c.L_min], ["A", d.A, c.A], ["x_out", d.x_out, c.x_out], ["N_int", d.N_int, c.N_int], ["steps", rows.length, c.steps]];
+    const pairs = [["N", d.N, c.N], ["L_min", d.L_min, c.L_min], ["A", d.A, c.A], ["x_out", d.x_out, c.x_out], ["N_int", d.N_int, c.N_int], ["steps", rows.length, c.steps], ["rec_int", 100 * kremser_fraction(d.A, d.N_int) * (y_in - m * x_in) / y_in, c.rec_int]];
     for (const [k, a, b] of pairs) {
       const rel = Math.abs(a - b) / Math.max(Math.abs(b), 1e-300); worst = Math.max(worst, rel);
       if (rel > 1e-10) ok = false;

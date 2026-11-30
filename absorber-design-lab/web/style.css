@@ -87,3 +87,4 @@ p.next a:hover{border-bottom-color:var(--accent)}
 #col_play{font:inherit;font-family:var(--sans);font-size:.8rem;background:none;color:var(--fg);border:1px solid var(--rule);border-radius:4px;padding:4px 12px;cursor:pointer}
 #col_play:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab.on{animation:none}}
+.charts + p.sub{margin-top:24px}

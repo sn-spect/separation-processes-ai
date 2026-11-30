@@ -107,7 +107,8 @@ def py_ref():
         if "error" in d:
             raise SystemExit(f"reference case infeasible: {c}")
         steps = len(absorber.step_stages(c[1], d["y_out"], c[3], c[4], d["LG"]))
-        out.append(dict(**{"in": list(c)}, N=d["N"], L_min=d["L_min"], A=d["A"], x_out=d["x_out"], N_int=d["N_int"], steps=steps))
+        out.append(dict(**{"in": list(c)}, N=d["N"], L_min=d["L_min"], A=d["A"], x_out=d["x_out"], N_int=d["N_int"], steps=steps,
+                        rec_int=100 * absorber.kremser_fraction(d["A"], d["N_int"]) * (c[1] - c[3] * c[4]) / c[1]))
     return json.dumps(out)
 
 

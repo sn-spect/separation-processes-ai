@@ -94,6 +94,7 @@ p.next a:hover{border-bottom-color:var(--accent)}
 #col_play{font:inherit;font-family:var(--sans);font-size:.8rem;background:none;color:var(--fg);border:1px solid var(--rule);border-radius:4px;padding:4px 12px;cursor:pointer}
 #col_play:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab.on{animation:none}}
+.charts + p.sub{margin-top:24px}
 </style>
 </head>
 <body>
@@ -135,6 +136,7 @@ p.next a:hover{border-bottom-color:var(--accent)}
     <figure><div id="xy"></div><figcaption>Equilibrium line, operating line and the stepped stages. Stage 1 is at the left end, where solvent enters.</figcaption></figure>
     <figure><div id="prof"></div><figcaption>Gas and liquid composition leaving each stage, from the top (stage 1) down. Gas leaves the top at y_out; fresh gas enters the bottom at y_in and liquid leaves the bottom stage in equilibrium with the gas leaving it.</figcaption></figure>
     <figure><div id="nl"></div><figcaption>Stages needed against solvent rate for the current inlet, recovery and slope. The curve rises without limit as L approaches L_min.</figcaption></figure>
+    <figure><div id="rec"></div><figcaption>Recovery against number of ideal stages at the current solvent rate, from the Kremser equation. Each added stage removes less solute than the one before.</figcaption></figure>
   </div>
   <p class="sub" id="n_note"></p>
   <p class="sub">N counts ideal equilibrium stages, not trays. A real column needs more trays than N, because real trays do not reach equilibrium; this page does not model tray efficiency.</p>
@@ -634,7 +636,7 @@ test_absorber.py::test_stage_differences_are_geometric[4.0] PASSED       [100%]
 </div></section>
 </main>
 </div>
-<script>window.PY_REF = [{"in": [100, 0.05, 0.95, 0.8, 0.0, 1.5], "N": 5.356496229771721, "L_min": 76.0, "A": 1.425, "x_out": 0.041666666666666664, "N_int": 6, "steps": 6}, {"in": [100, 0.02, 0.99, 2.0, 0.0, 1.2], "N": 16.3312868011339, "L_min": 198.00000000000003, "A": 1.1880000000000002, "x_out": 0.008333333333333333, "N_int": 17, "steps": 17}, {"in": [50, 0.1, 0.9, 0.3, 0.0, 2.5], "N": 2.2095112913514554, "L_min": 13.5, "A": 2.25, "x_out": 0.13333333333333336, "N_int": 3, "steps": 3}, {"in": [100, 0.05, 0.95, 0.8, 0.001, 1.5], "N": 6.121106575921848, "L_min": 77.23577235772358, "A": 1.448170731707317, "x_out": 0.042, "N_int": 7, "steps": 7}, {"in": [100, 0.05, 0.8, 1.0, 0.0, 1.0001], "N": 34.078556584016944, "L_min": 80.00000000000001, "A": 0.8000800000000001, "x_out": 0.04999500049995001, "N_int": 35, "steps": 35}, {"in": [200, 0.15, 0.995, 0.25, 0.0, 4.0], "N": 3.6275256968550975, "L_min": 49.75, "A": 3.98, "x_out": 0.15, "N_int": 4, "steps": 4}, {"in": [100, 0.05, 0.9, 1.0, 0.0, 1.05], "N": 13.11530378031309, "L_min": 90.0, "A": 0.945, "x_out": 0.04761904761904763, "N_int": 14, "steps": 14}];</script>
+<script>window.PY_REF = [{"in": [100, 0.05, 0.95, 0.8, 0.0, 1.5], "N": 5.356496229771721, "L_min": 76.0, "A": 1.425, "x_out": 0.041666666666666664, "N_int": 6, "steps": 6, "rec_int": 96.11224093784595}, {"in": [100, 0.02, 0.99, 2.0, 0.0, 1.2], "N": 16.3312868011339, "L_min": 198.00000000000003, "A": 1.1880000000000002, "x_out": 0.008333333333333333, "N_int": 17, "steps": 17, "rec_int": 99.11394055232675}, {"in": [50, 0.1, 0.9, 0.3, 0.0, 2.5], "N": 2.2095112913514554, "L_min": 13.5, "A": 2.25, "x_out": 0.13333333333333336, "N_int": 3, "steps": 3, "rec_int": 94.92466296590007}, {"in": [100, 0.05, 0.95, 0.8, 0.001, 1.5], "N": 6.121106575921848, "L_min": 77.23577235772358, "A": 1.448170731707317, "x_out": 0.042, "N_int": 7, "steps": 7, "rec_int": 95.99601331270965}, {"in": [100, 0.05, 0.8, 1.0, 0.0, 1.0001], "N": 34.078556584016944, "L_min": 80.00000000000001, "A": 0.8000800000000001, "x_out": 0.04999500049995001, "N_int": 35, "steps": 35, "rec_int": 80.00148670685914}, {"in": [200, 0.15, 0.995, 0.25, 0.0, 4.0], "N": 3.6275256968550975, "L_min": 49.75, "A": 3.98, "x_out": 0.15, "N_int": 4, "steps": 4, "rec_int": 99.70129946456314}, {"in": [100, 0.05, 0.9, 1.0, 0.0, 1.05], "N": 13.11530378031309, "L_min": 90.0, "A": 0.945, "x_out": 0.04761904761904763, "N_int": 14, "steps": 14, "rec_int": 90.38406269680955}];</script>
 <script>"use strict";
 // JavaScript port of python/absorber.py: same function names, same order of operations.
 const MINUS = "−", THIN = " ";
@@ -712,7 +714,7 @@ function chart(el, o) {
   }
   for (const k of o.marks || []) {
     s += `<circle cx="${sx(k.x)}" cy="${sy(k.y)}" r="4" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>`;
-    if (k.label) s += `<text x="${sx(k.x) + 8}" y="${sy(k.y) - 6}">${k.label}</text>`;
+    if (k.label) s += `<text x="${sx(k.x) + (k.anchor === "end" ? -8 : 8)}" y="${sy(k.y) + (k.below ? 16 : -6)}" text-anchor="${k.anchor || "start"}">${k.label}</text>`;
   }
   el.innerHTML = s + "</svg>";
 }
@@ -890,6 +892,17 @@ function render() {
     xlab: "Solvent rate relative to minimum, L/L_min (–)", ylab: "Ideal stages, N (–)", xr: [1, 4], yr: [0, nt[nt.length - 1]],
     lines: [{ pts: clipped, color: COLORS.op }], marks: [{ x: p.f, y: r.N, label: "current" }],
   });
+  // recovery against number of ideal stages at the current solvent rate (Kremser, Eq. 11)
+  const recAt = n => 100 * kremser_fraction(r.A, n) * (p.y_in - p.m * p.x_in) / p.y_in;
+  const recMax = Math.max(2 * r.N, r.N_int + 2, 4), recT = ticks(0, recMax, 5), recX = recT[recT.length - 1] >= recMax ? recT[recT.length - 1] : recT[recT.length - 1] + niceStep(recMax, 5);
+  const rec = []; for (let i = 0; i <= 120; i++) { const n = recX * i / 120; rec.push([n, recAt(n)]); }
+  const half = r.N > recX * 0.6;
+  chart(document.getElementById("rec"), {
+    aria: "Recovery against number of ideal stages",
+    xlab: "Ideal stages, N (\u2013)", ylab: "Recovery, R (%)", xr: [0, recX], yr: [0, 100],
+    lines: [{ pts: rec, color: COLORS.op }],
+    marks: [{ x: r.N, y: p.recovery * 100, label: `target ${fmt(p.recovery * 100, 1)} % at N = ${sig(r.N, 3)}`, anchor: half ? "end" : "start", below: true }],
+  });
   colEl.innerHTML = renderColumn(p, r, rows); setupDots();
   document.getElementById("col_note").textContent = `Drawn with ${rows.length} stages (N = ${sig(r.N, 3)}, rounded up). Stage 1 is the top stage. Gas flows up, liquid flows down; L and G are the same on every stage because the solute is dilute. Dots move at the same speed in both streams, and the spacing shows the flow rate: the larger flow has the closer dots. Darker dots carry more solute, so the gas thins out as it rises and the liquid darkens as it falls.`;
   // composition leaving each stage (stage 1 = top)
@@ -937,7 +950,7 @@ function selfTest() {
   for (const c of ref) {
     const [G, y_in, R, m, x_in, f] = c.in, d = design(G, y_in, R, m, x_in, f);
     const rows = step_stages(y_in, d.y_out, m, x_in, d.LG);
-    const pairs = [["N", d.N, c.N], ["L_min", d.L_min, c.L_min], ["A", d.A, c.A], ["x_out", d.x_out, c.x_out], ["N_int", d.N_int, c.N_int], ["steps", rows.length, c.steps]];
+    const pairs = [["N", d.N, c.N], ["L_min", d.L_min, c.L_min], ["A", d.A, c.A], ["x_out", d.x_out, c.x_out], ["N_int", d.N_int, c.N_int], ["steps", rows.length, c.steps], ["rec_int", 100 * kremser_fraction(d.A, d.N_int) * (y_in - m * x_in) / y_in, c.rec_int]];
     for (const [k, a, b] of pairs) {
       const rel = Math.abs(a - b) / Math.max(Math.abs(b), 1e-300); worst = Math.max(worst, rel);
       if (rel > 1e-10) ok = false;
