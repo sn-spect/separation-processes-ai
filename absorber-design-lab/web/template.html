@@ -43,9 +43,11 @@
   </div>
   <div class="charts" id="charts">
     <figure><div id="xy"></div><figcaption>Equilibrium line, operating line and the stepped stages. Stage 1 is at the left end, where solvent enters.</figcaption></figure>
+    <figure><div id="prof"></div><figcaption>Gas and liquid composition leaving each stage, from the top (stage 1) down. Gas leaves the top at y_out; fresh gas enters the bottom at y_in and liquid leaves the bottom stage in equilibrium with the gas leaving it.</figcaption></figure>
     <figure><div id="nl"></div><figcaption>Stages needed against solvent rate for the current inlet, recovery and slope. The curve rises without limit as L approaches L_min.</figcaption></figure>
   </div>
   <p class="sub" id="n_note"></p>
+  <p class="sub">N counts ideal equilibrium stages, not trays. A real column needs more trays than N, because real trays do not reach equilibrium; this page does not model tray efficiency.</p>
 </section>
 
 <section class="tab" id="theory"><div class="withtoc">@@THEORY_TOC@@<div class="prose">@@THEORY@@</div></div></section>
@@ -81,7 +83,7 @@
   <details><summary>Show the transcript</summary><pre class="out" style="white-space:pre-wrap">@@TRANSCRIPT@@</pre></details>
   <h3>AI model comparison, plan critique and accept/reject log</h3>
   <p>Claude (Sonnet 5.5, via Claude Code) wrote the plan and built the page. ChatGPT was then used as a second, independent model to critique the plan and the Claude conversation. Claude was shown that critique and the live page, and replied with what it would keep and change. The page itself was implemented by Claude only; ChatGPT reviewed but did not implement. The full conversation log, the ChatGPT critique and the accept/reject log are in <a href="ai-model-comparison-log.pdf">this PDF</a>.</p>
-  <p>In that PDF, the stripper-mode and publishing replies are headed &ldquo;Expected Claude response&rdquo;. They are expected text, not recorded output. This page has no stripper mode.</p>
+  <p>The stripper-mode reply in that PDF describes a feature this page does not have. This page has no stripper mode.</p>
   <h4>Main findings of the ChatGPT critique</h4>
   <p>It kept the overall concept and raised three issues. The original plan said the stage count rises sharply as the absorption factor A approaches 1; at A = 1 with &phi; = 0.95 the count is a finite 19, and the divergence is at A = &phi;, the minimum solvent condition. The &ldquo;Python only&rdquo; instruction conflicts with a static page that runs JavaScript in the browser. And some promised features, tests and checks were not shown with evidence.</p>
   <h4>Accept and reject decisions</h4>
@@ -93,6 +95,7 @@
   </table>
   <h4>Claude&rsquo;s reply to the critique</h4>
   <p>After reading the live page, Claude said the stages-against-L/L_min graph, the A = 1 branch, the feasibility check, the linear-solve validation and the Python and JavaScript split were already in place, and that the stripper mode was out of scope. It listed what to change: fill the About tab, add the Kremser derivation, add a column or composition-profile view, record the inputs for the 51-stage figure (at the default inputs and L/L_min = 1.05 the count is about 20; 51 needs about 99.5 % recovery), add a sentence on ideal against real trays, and label the build-time sections as static. It could not check phone layout, chart rendering or the in-browser self-test.</p>
+  <p>After this reply, the Kremser derivation from the stage balances was added to the Theory tab, a gas and liquid composition profile by stage was added to the App tab, and a note on ideal stages against real trays was added to both. The derivation&rsquo;s key step, that the stage-to-stage differences grow by the factor A, has its own test. The Python and JavaScript sections are labeled as build-time or self-test output where they appear.</p>
   <h4>What I took from using two models</h4>
   <p>Claude was used for planning, code and debugging. ChatGPT was used as an independent reviewer of the assumptions and the approach. The two gave different perspectives, so the first version of the plan was not accepted automatically.</p>
   <h3>What was and was not verified</h3>

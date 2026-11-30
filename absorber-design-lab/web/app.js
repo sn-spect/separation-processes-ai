@@ -62,7 +62,7 @@ function chart(el, o) {
   const sy = v => H - m.b - (v - o.yr[0]) / (o.yr[1] - o.yr[0]) * (H - m.t - m.b);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${o.aria}">`;
   const xs = niceStep(o.xr[1] - o.xr[0], 5), ys = niceStep(o.yr[1] - o.yr[0], 5);
-  for (const t of ticks(o.xr[0], o.xr[1])) s += `<line class="tick" x1="${sx(t)}" x2="${sx(t)}" y1="${H - m.b}" y2="${H - m.b + 4}" style="stroke:var(--fg)"/><text x="${sx(t)}" y="${H - m.b + 16}" text-anchor="middle">${tickLabel(t, xs)}</text>`;
+  for (const t of (o.xticks || ticks(o.xr[0], o.xr[1]))) s += `<line class="tick" x1="${sx(t)}" x2="${sx(t)}" y1="${H - m.b}" y2="${H - m.b + 4}" style="stroke:var(--fg)"/><text x="${sx(t)}" y="${H - m.b + 16}" text-anchor="middle">${o.xticks ? t : tickLabel(t, xs)}</text>`;
   for (const t of ticks(o.yr[0], o.yr[1])) s += `<line class="tick" x1="${m.l - 4}" x2="${m.l}" y1="${sy(t)}" y2="${sy(t)}" style="stroke:var(--fg)"/><text x="${m.l - 8}" y="${sy(t) + 4}" text-anchor="end">${tickLabel(t, ys)}</text>`;
   s += `<path class="ax" d="M${m.l},${m.t}V${H - m.b}H${W - m.r}"/>`;
   s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle">${o.xlab}</text>`;
@@ -70,6 +70,7 @@ function chart(el, o) {
   for (const l of o.lines) {
     const d = l.pts.map((p, i) => (i ? "L" : "M") + sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1)).join("");
     s += `<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${l.w || 1.75}" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""}/>`;
+    if (l.dots) for (const p of l.pts) s += `<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="3.5" fill="${l.color}"/>`;
     if (l.label) s += `<text x="${sx(l.lx)}" y="${sy(l.ly)}" fill="${l.color}" style="fill:${l.color}" text-anchor="${l.anchor || "start"}">${l.label}</text>`;
   }
   for (const k of o.marks || []) {
@@ -118,7 +119,7 @@ function render() {
     aria: "x-y diagram with equilibrium line, operating line and stepped stages",
     xlab: "Liquid solute mole fraction, x (–)", ylab: "Gas solute mole fraction, y (–)", xr, yr,
     lines: [
-      { pts: [[0, 0], [xe, xe * p.m]], color: COLORS.eq, dash: "6 3", label: "equilibrium, y = mx", lx: xe * 0.97, ly: xe * p.m * 0.97 - yr[1] * 0.17, anchor: "end" },
+      { pts: [[0, 0], [xe, xe * p.m]], color: COLORS.eq, dash: "6 3", label: "equilibrium, y = mx", lx: xe * 0.97, ly: xe * p.m * 0.97 - yr[1] * 0.3, anchor: "end" },
       { pts: [[p.x_in, r.y_out], [r.x_out, p.y_in]], color: COLORS.op, label: "operating line", lx: r.x_out * 0.98, ly: p.y_in * 1.03, anchor: "end" },
       { pts: stairs, color: "var(--fg)", w: 1 },
     ],
@@ -135,6 +136,19 @@ function render() {
     aria: "Ideal stages against solvent rate relative to minimum",
     xlab: "Solvent rate relative to minimum, L/L_min (–)", ylab: "Ideal stages, N (–)", xr: [1, 4], yr: [0, nt[nt.length - 1]],
     lines: [{ pts: clipped, color: COLORS.op }], marks: [{ x: p.f, y: r.N, label: "current" }],
+  });
+  // composition leaving each stage (stage 1 = top)
+  const nS = rows.length, gasPts = rows.map((row, i) => [i + 1, row[1]]), liqPts = rows.map((row, i) => [i + 1, row[0]]);
+  const pmax = Math.max(p.y_in, ...liqPts.map(q => q[1])) * 1.08, pt = ticks(0, pmax, 5);
+  const xstep = Math.max(1, Math.ceil(nS / 8)), xt = []; for (let k = 1; k <= nS; k += xstep) xt.push(k);
+  chart(document.getElementById("prof"), {
+    aria: "Gas and liquid solute composition leaving each stage",
+    xlab: "Stage number, n (1 = top)", ylab: "Solute mole fraction leaving stage (\u2013)", xr: [0.5, Math.max(nS, 2) + 0.5],
+    xticks: xt, yr: [0, pt[pt.length - 1] >= pmax ? pt[pt.length - 1] : pt[pt.length - 1] + niceStep(pmax, 5)],
+    lines: [
+      { pts: liqPts, color: COLORS.eq, dash: "6 3", dots: true, label: "liquid, x", lx: nS + 0.4, ly: liqPts[nS - 1][1] + pmax * 0.06, anchor: "end" },
+      { pts: gasPts, color: COLORS.op, dots: true, label: "gas, y", lx: nS + 0.4, ly: gasPts[nS - 1][1] - pmax * 0.09, anchor: "end" },
+    ],
   });
   document.getElementById("n_note").textContent =
     Number.isInteger(+r.N.toFixed(9))

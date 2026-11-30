@@ -14,7 +14,7 @@ CASES = [
 ]
 
 
-def matrix_recovery(N, A, m, y_in, x_in):
+def matrix_liquid(N, A, m, y_in, x_in):
     """Independent method: solve the N linear stage balances at once.
     Stage n: G (y_{n+1} - y_n) = L (x_n - x_{n-1}), y_n = m x_n, y_{N+1} = y_in,
     x_0 = x_in. Unknowns x_1..x_N. Divide by m G:  (x_{N+1}-x_n) - A (x_n - x_{n-1}) = 0
@@ -31,9 +31,11 @@ def matrix_recovery(N, A, m, y_in, x_in):
             M[i, i + 1] = 1.0        # x_{n+1} (gas from stage below is m x_{n+1})
         else:
             b[i] -= y_in / m
-    x = np.linalg.solve(M, b)
-    y_out = m * x[0]
-    return y_out
+    return np.linalg.solve(M, b)
+
+
+def matrix_recovery(N, A, m, y_in, x_in):
+    return m * matrix_liquid(N, A, m, y_in, x_in)[0]
 
 
 @pytest.mark.parametrize("N", [1, 2, 5, 9])
@@ -107,3 +109,12 @@ def test_solvent_at_or_below_minimum_is_an_error():
 def test_borderline_feasibility_is_an_error_not_nan():
     # m x_in equals y_out up to rounding (0.2 * 0.05 = 0.010000000000000002)
     assert "error" in design(100, 0.2, 0.95, 1.0, 0.01, 1.5)
+
+
+@pytest.mark.parametrize("A", [0.5, 1.0, 1.7, 4.0])
+def test_stage_differences_are_geometric(A):
+    """Eq. 8 of the derivation: x_{n+1} - x_n = A (x_n - x_{n-1}), x_0 = x_in, x_{N+1} = y_in/m."""
+    N, m, y_in, x_in = 6, 0.8, 0.05, 0.001
+    x = np.concatenate(([x_in], matrix_liquid(N, A, m, y_in, x_in), [y_in / m]))
+    d = np.diff(x)
+    assert d[1:] == pytest.approx(A * d[:-1], rel=1e-9)

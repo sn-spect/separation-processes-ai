@@ -49,6 +49,8 @@ On the $x$–$y$ diagram this is the staircase between the operating line and th
 
 ## Kremser equation
 
+### Absorption factor and fraction absorbed
+
 Define the absorption factor
 
 $$ A = \frac{L}{m\,G} \tag{5} $$
@@ -57,18 +59,48 @@ and the fraction of the maximum possible absorption
 
 $$ \phi = \frac{y_\text{in} - y_\text{out}}{y_\text{in} - m\,x_\text{in}} \tag{6} $$
 
-The denominator is the largest possible change in gas composition, reached with infinite stages and $A \ge 1$. For $N$ ideal stages with constant $A$ the stage balances can be solved in closed form (the Kremser equation):
+The denominator is the largest possible change in gas composition, reached with infinite stages and $A \ge 1$.
 
-$$ \phi = \frac{A^{N+1} - A}{A^{N+1} - 1} \quad (A \neq 1), \qquad \phi = \frac{N}{N+1} \quad (A = 1) \tag{7} $$
+### Derivation from the stage balances
 
-Solving Eq. 7 for $N$ gives the number of stages needed:
+Let $x_n$ be the liquid leaving stage $n$, with $x_0 = x_\text{in}$ entering the top stage. The gas leaving stage $n$ is $y_n = m x_n$, and the gas entering it comes from stage $n+1$. A solute balance on stage $n$ is
 
-$$ N = \frac{\ln\!\big[(A - \phi)/(1 - \phi)\big]}{\ln A} - 1 \quad (A \neq 1), \qquad N = \frac{\phi}{1 - \phi} \quad (A = 1) \tag{8} $$
+$$ G\,(y_{n+1} - y_n) = L\,(x_n - x_{n-1}) \tag{7} $$
 
-Eq. 8 needs $A > \phi$. At the minimum solvent rate $A = \phi$, the logarithm goes to $-\infty$ and $N \to \infty$, consistent with Eq. 4.
+Substituting $y = m x$ and dividing by $m\,G$ gives a recurrence in the liquid compositions alone:
 
-$N$ from Eq. 8 is generally not an integer. The page reports it as given and also the next whole number, which is the number of real stepped stages. The two agree exactly when $N$ is an integer, and the tests check this.
+$$ x_{n+1} - x_n = A\,(x_n - x_{n-1}) \tag{8} $$
+
+For the bottom stage, $n = N$, the gas entering is the feed, $y_\text{in}$. Eq. 8 then holds with $x_{N+1} \equiv y_\text{in}/m$, the liquid that would be in equilibrium with the feed gas. This is a bookkeeping value, not a stream in the column.
+
+Eq. 8 says each difference $x_{n+1} - x_n$ is $A$ times the one before it, so the differences form a geometric sequence. Adding up the $N+1$ differences from $x_0$ to $x_{N+1}$ gives
+
+$$ x_{N+1} - x_0 = (x_1 - x_0)\,\big(1 + A + A^2 + \dots + A^N\big) \tag{9} $$
+
+The top-stage gas is $y_1 = y_\text{out} = m x_1$, so $x_1 = y_\text{out}/m$. Writing the sum in closed form and multiplying through by $m$:
+
+$$ \frac{y_\text{in} - m\,x_\text{in}}{y_\text{out} - m\,x_\text{in}} = \frac{A^{N+1} - 1}{A - 1} \quad (A \neq 1), \qquad \frac{y_\text{in} - m\,x_\text{in}}{y_\text{out} - m\,x_\text{in}} = N + 1 \quad (A = 1) \tag{10} $$
+
+The left side is $1/(1-\phi)$, because $1 - \phi = (y_\text{out} - m x_\text{in})/(y_\text{in} - m x_\text{in})$. The $A = 1$ case needs its own form because the sum then has $N+1$ equal terms and the closed form divides by zero.
+
+### Kremser equation and the stages needed
+
+Solving Eq. 10 for $\phi$ gives the Kremser equation:
+
+$$ \phi = \frac{A^{N+1} - A}{A^{N+1} - 1} \quad (A \neq 1), \qquad \phi = \frac{N}{N+1} \quad (A = 1) \tag{11} $$
+
+Solving it for $N$ gives the number of stages needed:
+
+$$ N = \frac{\ln\!\big[(A - \phi)/(1 - \phi)\big]}{\ln A} - 1 \quad (A \neq 1), \qquad N = \frac{\phi}{1 - \phi} \quad (A = 1) \tag{12} $$
+
+Eq. 12 needs $A > \phi$. At the minimum solvent rate $A = \phi$, the logarithm goes to $-\infty$ and $N \to \infty$, consistent with Eq. 4. At $A = 1$ the count is finite: for $\phi = 0.95$, $N = 0.95/0.05 = 19$. The count diverges at $A = \phi$, not at $A = 1$.
+
+$N$ from Eq. 12 is generally not an integer. The page reports it as given and also the next whole number, which is the number of stages stepped on the diagram. The two agree exactly when $N$ is an integer, and the tests check this.
+
+### Ideal stages and real trays
+
+$N$ counts ideal equilibrium stages, where the gas and liquid leaving are in equilibrium. A real column needs more trays than $N$, or more packing height, because real contacting does not reach equilibrium. The page does not model tray efficiency or packing.
 
 ## What was checked
 
-The tests compare the Kremser equation with an independent solution of the $N$ linear stage balances, check that Eq. 8 inverts Eq. 7, and check that stage stepping gives the same integer stage count as Eq. 8. They are listed in the Tests tab.
+The tests compare the Kremser equation with an independent solution of the $N$ linear stage balances, check that Eq. 12 inverts Eq. 11, check that the stage-to-stage differences from the linear solve grow by the factor $A$ as Eq. 8 says, and check that stage stepping gives the same integer stage count as Eq. 12. They are listed in the Tests tab.
