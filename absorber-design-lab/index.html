@@ -518,149 +518,90 @@ test_absorber.py::test_stage_transfers_add_up_to_overall_balance[case4] PASSED [
   <h3>Presentation video</h3>
   <p><a href="https://youtu.be/iN2bI5Pbi-c?is=Gy_PCEeqnEI_0qGg">Presentation on YouTube</a> (about 12 minutes).</p>
   <h3>Verbatim YouTube auto-generated transcript</h3>
-  <details><summary>Show the transcript</summary><pre class="out" style="white-space:pre-wrap">0:033 secondsHi everyone. Today I&#x27;m going to be presenting my project which is the absorber design lab with creme and uh
-0:1111 secondsstage stepping. So for this project I made an interactive um educational website that teaches
-0:2020 secondsusers how to determine the number of theoretical stages that are required for a gas absorption process using the Kremeser equation. And this connects
-0:2828 secondsdirectly to what we&#x27;ve learned in separation processes, especially gas absorption, vapor liquid equilibrium, material balances, and multi-stage
-0:3636 secondsseparation equipment. And the purpose of this assignment isn&#x27;t just to make a website that solves an engineering
-0:4343 secondsproblem, but it&#x27;s also to look at what artificial intelligence can do when it&#x27;s used to develop a technical and educational application. Um, and I
-0:5252 secondswanted to see how AI could help with planning, mathematical calculations, programming, testing, and also creating
-1:001 minutethe website. So, I want to demonstrate the website and then I&#x27;m going to explain how I developed it
-1:091 minute, 9 secondsusing AI and the decisions that I made throughout the process and what I learned.
-1:151 minute, 15 secondsSo um this website is designed to be really interactive instead of just a calculator. So the main engineering
-1:231 minute, 23 secondsproblem is determining how many theoretical equilibrium stages are needed to remove a specified amount of
-1:301 minute, 30 secondssolute from a gas stream using a liquid solvent. So for this project I limited the model to a dilute solute system with
-1:391 minute, 39 secondsa linear equilibrium relationship written as y = mx and I also assume
-1:451 minute, 45 secondscountercurren gas liquid flow um meaning that the gas and the liquid move in opposite directions through the absorber
-1:521 minute, 52 secondsand these assumptions allow us to use the ker equation to calculate the required number of theoretical stages.
-2:002 minutesSo now looking at the inputs um here the users can change the operating
-2:072 minutes, 7 secondsconditions of the absorber and the inputs include the gas flow rate, the inlet gas solute composition, the
-2:142 minutes, 14 secondsdesired recovery, the equilibrium slope, the inlet solvent composition and the solvent rate relative to the minimum required solvent rate.
-2:242 minutes, 24 secondsUm, so
-2:342 minutes, 34 secondsnow I&#x27;m going to use the default example to demonstrate how the calculator works.
-2:402 minutes, 40 secondsSo for this example, the gas flow rate is 100 moles per second. The inlet gas solute mole fraction is 05. The desired
-2:492 minutes, 49 secondsrecovery is 95%. The equilibrium equilibrium slope is8 and the entering solvent is assumed to have no solute and
-2:582 minutes, 58 secondsthe solvent rate is set to 1.5 times the minimum required solvent rate. So the calculator first determines the minimum solvent flow rate which is 76 moles/s.
-3:113 minutes, 11 secondsThe actual solvent flow rate is then 114 moles/s and then it calculates the absorption factor which is 1.425.
-3:203 minutes, 20 secondsUsing the creme equation, the required number of theoretical stages is approximately 5.356.
-3:273 minutes, 27 secondsAnd since we need a whole number of stages, the design requires six theoretical stages. And this is pretty useful because it lets someone see how
-3:353 minutes, 35 secondsthe operating conditions affect the number of stages instead of just calculating a final answer. So now I am going to demonstrate changing an input.
-3:453 minutes, 45 secondsSo for example um if I increase the solvent rate which I&#x27;ll do here
-3:563 minutes, 56 secondsum let&#x27;s say I increase it to 2 five
-4:044 minutes, 4 secondsum basically the absorption factor increases and the required number of
-4:134 minutes, 13 secondstheoretical stages generally decreases and this demonstrates an important engineering relationship which is increasing the solvent flow rate can
-4:214 minutes, 21 secondsimprove the absorption and reduce the number of stages required.
-4:264 minutes, 26 secondsHowever, using more solvent also means more liquid has to be circulated through the process which can increase operating costs.
-4:354 minutes, 35 secondsSo I&#x27;m also now going to explain the graphs. So we have the equilibrium line, the operating line and the stage
-4:444 minutes, 44 secondsstepping graph. Um the first one is showing the equilibrium line um the
-4:514 minutes, 51 secondsoperating line and the stages stepped in between them and the equilibrium line represents the relationship between the gas and the liquid compositions. The
-4:594 minutes, 59 secondsoperating line comes from the material balance around the absorber and the staircase represents the individual
-5:065 minutes, 6 secondstheoretical equilibrium stages. So each step represents an ideal contact between the gas and the liquid phases where the
-5:155 minutes, 15 secondstwo phases leaving the stage are assumed to be in equilibrium. The other graph shows how the number of stages changes
-5:225 minutes, 22 secondsas the solvent rate increases. One important feature is that the number of stages increases dramatically as the solvent rate approaches its minimum
-5:305 minutes, 30 secondsvalue. And this is because the process approaches a pinch where the driving force for mass transfer becomes really really small.
-5:395 minutes, 39 secondsAnd at the minimum solvent rate an infinite an infinite number of theoretical stages would be required. So
-5:465 minutes, 46 secondsnow I&#x27;m going to explain the limitations.
-5:505 minutes, 50 secondsUm so um basically
-5:585 minutes, 58 secondsthe um model also includes um the
-6:056 minutes, 5 secondsassumptions and the limitations because the um creme equation isn&#x27;t appropriate
-6:116 minutes, 11 secondsfor every absorption system. So um
-6:166 minutes, 16 secondsthis model is um basically only
-6:236 minutes, 23 secondsum assuming dilute solute concentrations approximately constant solute free gas
-6:326 minutes, 32 secondsand liquid flow rates linear equilibrium and also ideal equilibrium stages.
-6:376 minutes, 37 secondsAnother important distinction is that the equation calculates theoretical equilibrium stages and not necessarily the actual number of physical trays. So
-6:466 minutes, 46 secondsa real absorber would require additional information such as tray efficiency or packing characteristics to determine the
-6:546 minutes, 54 secondsactual equipment requirements. And I wanted users to understand what the calculation predicts and what additional
-7:017 minutes, 1 secondinformation would be needed for a real engineering design.
-7:057 minutes, 5 secondsSo now I&#x27;m going to move on to the overall
-7:117 minutes, 11 secondsbalance in the target. So um I chose gas absorption because it brings
-7:197 minutes, 19 secondstogether a lot of important concepts from separation processes. So in absorption a gas mixture contacts a
-7:267 minutes, 26 secondsliquid solvent and a component in the gas transfer um transfers into the liquid phase. And the objective is
-7:347 minutes, 34 secondsusually to reduce the um like concentration of a particular component in the exiting gas. So to design the
-7:427 minutes, 42 secondsabsorber we need to understand the equilibrium relationship, perform material balances and determine how many
-7:497 minutes, 49 secondsequilibrium stages are required. So one of the most important quantities in this project is the absorption factor which
-7:567 minutes, 56 secondsis A= L / MG. And here L is the solute free liquid molar flow rate. G is the
-8:058 minutes, 5 secondssolute free gas molar flow rate. And M is the equilibrium line slope. So the absorption factor describes how
-8:128 minutes, 12 secondsfavorable the liquid flow rate is relative to the gas flow rate and the equilibrium relationship. So for a specified separation, increasing the
-8:218 minutes, 21 secondsabsorption factor generally reduces the number of theoretical stages required.
-8:268 minutes, 26 secondsHowever, there is a trade-off between solvent usage and the number of stages.
-8:308 minutes, 30 secondsSo, using more solvent can actually reduce the required stages, but it also increases the amount of solvent that must be circulated and potentially
-8:398 minutes, 39 secondsregenerated, which is why absorber design involves more than just finding the the absolute smallest possible number of stages.
-8:508 minutes, 50 secondsSo, now I&#x27;m going to move on to the about and um AI process tab.
-8:568 minutes, 56 secondsSo um over here um I wanted to explain how I actually developed the website using AI.
-9:079 minutes, 7 secondsSo the first step was planning the project. I started by asking Claude to help develop a plan for an interactive um website about absorber design using
-9:159 minutes, 15 secondsthe creme equation. I wanted the website to teach the engineering concepts, perform the calculations and allow users
-9:229 minutes, 22 secondsto change the operating conditions. So the initial plan included an interactive calculator um an explanation of the uh
-9:319 minutes, 31 secondscrimes or equation um graphs of the stage stepping and an assumption section with um numerical checks to validate the
-9:409 minutes, 40 secondscalculations. Um and I also provided specific constraints. So I wanted the model to use a dilute solute system,
-9:479 minutes, 47 secondslinear equilibrium and countercurren absorption.
-9:509 minutes, 50 secondsAnd I wanted the calculations to be checked against an independent numerical solution. And I wanted the website itself to have like a more simple
-9:599 minutes, 59 secondstextbook style appearance. So these decisions were important because they helped establish the engineering model before the AI started developing the
-10:0610 minutes, 6 secondsapplication. Instead of just asking the AI to create any kind of absorber calculator, I define what the model needed to represent and what the website
-10:1510 minutes, 15 secondswas supposed to teach. Um so the primary tool that I used was um
-10:2710 minutes, 27 secondsClaude um specifically Claude Sonnet 5.5 through Claude code and it was really useful because it could work directly
-10:3510 minutes, 35 secondswithin the project files. Um, and the project itself was organized in a GitHub repository and published using GitHub
-10:4310 minutes, 43 secondspages. And this allowed the website to be publicly accessible without needing a separate server to host the finished
-10:5010 minutes, 50 secondsstatic website. And I also used chatbt to critique the project plan and evaluate the mathematical approach. Um,
-11:0011 minutesso I also wanted to add that the Python calculations uh provide a reference implementation while the interactive browser calculator uses JavaScript.
-11:1011 minutes, 10 secondsUm, so yeah, the Python implementation was used for the reference calculations and testing while the JavaScript
-11:1811 minutes, 18 secondsimplementation allows the user to interact with the calculator directly in the browser.
-11:2411 minutes, 24 secondsUm, and I don&#x27;t have it here yet. Um, but I
-11:3111 minutes, 31 secondswill be uploading um the, uh, presentation video, the um, the transcript from the video and also the,
-11:4011 minutes, 40 secondsum, AI model comparison between Claude and ChachiBT.
-11:4411 minutes, 44 secondsUm and basically um to give a summary of the iteration and my decision-m
-11:5411 minutes, 54 secondsum I after I um reviewed the proposed features with Claude um and asked
-12:0112 minutes, 1 secondfollow-up questions um and requested changes when there was something that needed more explanation or verification.
-12:0812 minutes, 8 secondsUm, I moved on to um working with ChhatBT to see what the um what should
-12:1712 minutes, 17 secondsbe changed and what should stay the same. Um, and for example um to show like what something I did with Claude
-12:2512 minutes, 25 secondswas um is I specifically asked for the mathematical calculations to be checked against an independent numerical code um
-12:3312 minutes, 33 secondsor sorry numerical method. And I thought this was really important because a website can produce results that look reasonable um but still have an
-12:4112 minutes, 41 secondsincorrect equation or mistake. And I also asked Claude to test the calculations and uh look at how the website could behave with different
-12:4912 minutes, 49 secondsinputs. So during debugging, Claude identified an issue involving a test that attempted to use a stage number
-12:5612 minutes, 56 secondsoutside of the supported range and it also identified a floating point precision issue near the feasibility boundary. So, those are just some
-13:0513 minutes, 5 secondsexamples of problems that weren&#x27;t um obvious just by looking at the finished website.
-13:1313 minutes, 13 secondsSo, now I&#x27;m going to move on to the tests tab. Um
-13:2013 minutes, 20 secondsso basically um there were 35 passing tests and these tests checked c a lot of different
-13:2813 minutes, 28 secondsthings which included whether the cremester equation agrees with the independently solved system of stage material balances whether the stage
-13:3613 minutes, 36 secondsstepping calculation agrees with the chem result and whether the overall material balance and the minimum solvent calculations are consistent.
-13:4613 minutes, 46 secondsUm and um to add on to the previous part um
-13:5413 minutes, 54 secondsI don&#x27;t have the uh chach critique uploaded but a summary of that is basically um I used the chachbt to um
-14:0414 minutes, 4 secondscritique the mathematical and educational plan and one important issue involved the behavior of the number of stages as the absorption factor changes.
-14:1314 minutes, 13 secondsUm so basically the minimum solvent condition is really important and for this spec like specific separation the
-14:2214 minutes, 22 secondsum minimum feasible absorption factor is represented by phi. So as the absorption factor approaches this minimum value the
-14:2914 minutes, 29 secondsoperating line approaches a pinch with the equilibrium line and the number of theoretical stages tends towards um
-14:3614 minutes, 36 secondsinfinity. And there&#x27;s also a special case in the cremester equation when the absorption factor equals one. And that case requires a separate mathematical
-14:4514 minutes, 45 secondsexpression, but it doesn&#x27;t mean that the number of stages automatically becomes infinite.
-14:5014 minutes, 50 secondsUm, so I uh looked at this distinction and thought it was important because the website needed to explain the actual physical behavior of the absorber uh
-14:5914 minutes, 59 secondsinstead of just uh display an equation.
-15:0415 minutes, 4 secondsUm so one thing that I learned from using the two AI models is that they could
-15:1215 minutes, 12 secondscontribute different perspectives. Um Claude was used for the initial planning and the development work um including writing the code and helping with
-15:2015 minutes, 20 secondsdebugging and ChhatBT was used as an independent reviewer to question the assumptions and critique the approach
-15:2715 minutes, 27 secondsand suggest improvements. And I thought that this was really useful because it encouraged me to look at different parts of the original plan instead of just
-15:3615 minutes, 36 secondsautomatically accepting the first version. Um, and I also learned that uh just because
-15:4715 minutes, 47 secondsum you know one AI model has a specified uh view of something doesn&#x27;t mean that every AI model will have the same view.
-15:5915 minutes, 59 secondsSo, um back to the about um
-16:0616 minutes, 6 secondsuh sorry, the app um tab. basically. Um
-16:1316 minutes, 13 secondsI um
-16:2116 minutes, 21 secondsI also wanted to comment on the fact that one of the main things that I learned is that AI is really useful for turning an idea into a structured
-16:2916 minutes, 29 secondsdevelopment plan and it can also help break a large project into smaller tasks. um explain uh different concepts
-16:3716 minutes, 37 secondsthat are technical and generate code um and suggest improvements.
-16:4216 minutes, 42 secondsAnd I also learned that AI generated results have to be independently evaluated because a model might correctly explain the general behavior
-16:5016 minutes, 50 secondsof an absorption um of an absorber, sorry, but still um not be able to demonstrate that a specific numerical
-16:5616 minutes, 56 secondsresult is correct. Um, and I also found that giving AI specific instructions and asking targeted follow-up questions was
-17:0317 minutes, 3 secondsa lot more useful than just making a broad request and accepting the first response. Um, I think I would want to
-17:1317 minutes, 13 secondslearn more about connecting Python based engineering calculations to interactive browser applications. Um, and I&#x27;d be interested in expanding this project to
-17:2117 minutes, 21 secondsinclude stripping, nonlinear equilibrium relationships, and also more realistic observer models.
-17:2917 minutes, 29 secondsUm uh so yeah back to attribution like I was saying um it was generated using
-17:3917 minutes, 39 secondscloud sonnet 5.5 or cloud code um and
-17:4517 minutes, 45 secondsum chatbt was also used for independent critique and evaluation of the project plan
-17:5317 minutes, 53 secondsum and I&#x27;m going to be uploading those documents shortly. Um
-18:0018 minutesyeah, so overall um this project gave me the opportunity to explore how AI can be used as a
-18:0818 minutes, 8 secondsdevelopment partner for a technical engineering application. Um and the biggest takeaway for me was that AI can really speed up the development process,
-18:1718 minutes, 17 secondsbut it doesn&#x27;t necessarily eliminate the need for engineering judgment. Um because the most useful results came
-18:2418 minutes, 24 secondsfrom me combining AI generated um ideas with and code with like clear project
-18:3118 minutes, 31 secondsrequirements um independent like mathematical reasoning testing and also repeated evaluation. Um and I think this
-18:3918 minutes, 39 secondsproject demonstrated how AI can be useful not just for answering questions but also for helping develop something that people can actually interact with and learn from. Thank you for watching.</pre></details>
+  <details><summary>Show the transcript</summary><pre class="out" style="white-space:pre-wrap">0:011 secondHi everyone. Today I'm presenting my project which I called the absorber design lab uh with the creme equation
+0:088 secondsand stage stepping. And I made this interactive website to help teach people how to calculate the number of theoretical stages that are required for
+0:1616 secondsa gas absorption process um using the creme equation. And this project connects to separation processes through
+0:2424 secondsconcepts like vapor liquid equilibrium, material balances, operating lines, and multi-stage separation. But the main
+0:3232 secondspurpose of this assignment was also to explore the capabilities of AI. I wanted to see how AI could help develop an
+0:4040 secondsactual technical application from initially like helping me plan it and doing the mathematical calculations to
+0:4747 secondsactually programming, testing, and publishing the entire website. So, I'm going to demonstrate the website first and then I'm going to explain how I used AI throughout the development process.
+0:5757 secondsSo, here is the app page or tab. Um, so on the sides here, you have all of the inputs. So, I have the gas flow in moles
+1:061 minute, 6 secondsper seconds. I have the inlet gas solute and I have the recovery R. Um, I have
+1:131 minute, 13 secondsthe equilibrium slope M. I have the solvent inlet solute and I have the solvent rate. Um so all of these are values that you can kind of manipulate.
+1:251 minute, 25 secondsUm and also uh there's um this website kind of focuses on a single component
+1:341 minute, 34 secondsgas absorber that's operating under like dilute solute conditions with a linear equilibrium relationship in countercurren flow. So, um, because
+1:431 minute, 43 secondsthey're like a sliding scale, the user can actually change all of these values, um, to kind of fit their scenario. So,
+1:521 minute, 52 secondsfor the default example, the gas flow is 100 moles per second. The inlet gas solute mole fraction is 05 and the
+2:002 minutesdesired recovery is 95%. The equilibrium slope is8 and the solute enters with no or sorry, the solvent enters with no
+2:082 minutes, 8 secondssolute. So, as you can see, the calculator determines that the minimum solvent flow rate is 76 moles per second. The actual solvent flow rate is
+2:182 minutes, 18 seconds114 moles per second. And then it calculates an absorption factor of 1.425
+2:242 minutes, 24 secondsum and approximately 5.356 theoretical stages um which rounding up
+2:302 minutes, 30 secondsis six whole stages. Um so you can kind of see that in these graphs over here too.
+2:422 minutes, 42 secondsSo um now if I change the solvent rate slider um and I make it I increase it um the
+2:522 minutes, 52 secondsnumber of uh the required number of stages will generally decrease. Um, so
+3:053 minutes, 5 secondsyou can kind of see that happening here.
+3:133 minutes, 13 secondsUm, and the graph shows the equilibrium line, the operating line and the individual theoretical stages.
+3:223 minutes, 22 secondsUm so this whole uh experience lets the users explore how changing the operating conditions can affect the absorber
+3:303 minutes, 30 secondsperformance. So each step um in the like theorical stages represents an ideal equilibrium contact between the gas and
+3:393 minutes, 39 secondsthe liquid phases. So for the stages versus um solvent gas
+3:483 minutes, 48 secondsum you can see that the graph shows how the required number of stages changes with solvent rate. So as the solvent
+3:563 minutes, 56 secondsrate approaches its minimum value, the required number of stages increases without limit because the absorber approaches a pinch. [snorts] So now I'm
+4:054 minutes, 5 secondsgoing to go through the different tabs I have. So um really quickly before I move on, I'm
+4:134 minutes, 13 secondsgoing to show the column diagram. So over here um there is a physical model that's kind of showing you what's happening that's modeled by the graphs.
+4:234 minutes, 23 secondsAnd then I also have a uh graph that's showing the solute that's moved in each stage.
+4:314 minutes, 31 secondsUm so if if you need like a visual indicator uh that's what this is providing. So now I'm moving on to the
+4:404 minutes, 40 secondstheory tab. So the theory section explains the overall like material balance the operating line minimum
+4:484 minutes, 48 secondssolvent rate and then the stage stepping and creme equation and I included this section so users can understand where the equations are coming from instead of
+4:574 minutes, 57 secondsjust seeing the final answer answer. Um I also have the uh Python stepbystep tab. So
+5:065 minutes, 6 secondsum this kind of shows you how um the Python reference implementmentation
+5:145 minutes, 14 secondsworked and also the JavaScript calculation that's used by this entire website. Um and I also have a uh tests
+5:245 minutes, 24 secondstab and this kind of shows you the different tests that were passed. um by the AI and um I JavaScript.
+5:355 minutes, 35 secondsUm and these are going to check the creme equation, the stage stepping, material
+5:435 minutes, 43 secondsbalances, um minimum solvent condition, and just agreement with an independent numerical solution.
+5:505 minutes, 50 secondsSo um how does this connect to the actual course, right? So um basically
+5:575 minutes, 57 secondsthe main engineering concept behind this project is the absorption factor. So A=
+6:046 minutes, 4 secondsL / MG and here L is the solute free liquid flow rate. G is the solute free
+6:116 minutes, 11 secondsgas flow rate and M is the equilibrium slope. So the absorption factor helps describe how favorable the operating
+6:186 minutes, 18 secondsconditions are for absorption. The creme equation uses this vector along with the desired separation to help determine the
+6:266 minutes, 26 secondsnumber of theoretical equilibrium stages. And an important design consideration is that operating close to the minimum solvent rate requires a very
+6:356 minutes, 35 secondslarge number of stages. So increasing the solvent rate generally reduces the required stages but also increases
+6:426 minutes, 42 secondssolvent circulation. And that just demonstrates an important trade-off in separation equipment design. So now I'm going to go to the AI planning um and
+6:516 minutes, 51 secondsdevelopment. So to the about and AI process. Um so basically um I want to kind of explain how I
+7:007 minutesdeveloped the website using AI. So the primary tool that I used was um Claude
+7:087 minutes, 8 secondsum specifically Sonnet 5.5 and Claude Code. Uh so Claude basically wrote the plan and helped build the page itself.
+7:187 minutes, 18 secondsUm I also used ChateBT to check the plan and also check the website. Um so it was used as a second independent model to
+7:267 minutes, 26 secondscritique the plan. Um and also the Claude conversation and Claude was also shown that critique and the live page
+7:337 minutes, 33 secondsand it helped um kind of reply with what it would keep and what it would change.
+7:387 minutes, 38 secondsUm and I have the full conversation log linked in the website. Um so the main
+7:457 minutes, 45 secondsfindings for the chatbt critique was um that it liked the overall concept but there were three main issues. So the
+7:537 minutes, 53 secondsoriginal plan said the stage count rises sharply as the absorption factor a approaches one. Um so
+8:018 minutes, 1 secondum basically the Python only instruction um or approaches one and so at a equals 1
+8:108 minutes, 10 secondsum the recovery percent was 0.95 and the count is a finite 19 and the divergence um is at a equals the recovery. So um
+8:198 minutes, 19 secondsand the minimum solvent condition. So the Python only instruction conflicted with a static page also that runs JavaScript in the browser and um some of
+8:288 minutes, 28 secondsthe features um that were originally in the cloud plane were not um shown. So
+8:368 minutes, 36 secondsbasically the decisions that I made were what I accepted was having the interactive site with the calculator um
+8:458 minutes, 45 secondswith the creme equation um and having it on GitHub pages all that um what I accepted with changes was making the
+8:548 minutes, 54 secondsmain graph stages against the L over um L minimum show show the to also show the minimum solvent pinch to validate the
+9:039 minutes, 3 secondsinputs to distinguish the theoretical values from real trays to show the numerical check results and to explain the Python and JavaScript
+9:119 minutes, 11 secondssplit. And then what I rejected was um that claim that the stages rise sharply as a approaches one. Um that adding
+9:209 minutes, 20 secondsstripper mode uh before the absorber requirements are complete. um some of the animation effects that uh ChachiBT
+9:289 minutes, 28 secondssuggested and then um the uh like treating a number as verified without its input and as like an independent
+9:379 minutes, 37 secondscalculation and here I have Claude's reply summarized the full conversation is again linked um so basically what I
+9:459 minutes, 45 secondstook from these two models is Claude was used for majority of the planning um code and debugging and chatbt was used
+9:529 minutes, 52 secondsas a reviewer um and a critique um and also helped develop part of the plan as well. Um so the two give me very
+10:0010 minutesdifferent uh perspectives. So I'm really happy that I was able to um use both of
+10:0510 minutes, 5 secondsthem. Um so what I learned is that um AI can be really useful for turning an idea
+10:1310 minutes, 13 secondsinto like a working technical application like a website. it can really help you with planning, programming, debugging, um helping with
+10:2010 minutes, 20 secondslike the mathematical explanations and also testing. Um but I also learned that AI generated results can't automatically be assumed to be correct. So for
+10:2910 minutes, 29 secondsengineering applications, the calculations have to be checked against the actual equations, the assumptions and the physical behavior of the system.
+10:3510 minutes, 35 secondsSo in the future, I would be interested in expanding this project to include stripping, nonlinear equilibrium relationships, and more realistic um
+10:4310 minutes, 43 secondsabsorber models. Um and I'd also like to explore how different AI models compare um when you're solving the same
+10:4910 minutes, 49 secondsengineering problem. Um so uh basically for attribution I use cloud
+10:5610 minutes, 56 secondssonnet 5.5 through quad code uh chatbt um and the engineering content is based on the creme method and our separation
+11:0411 minutes, 4 secondsprocess course material um and I also um have attributed Python and uh GitHub
+11:1211 minutes, 12 secondspages. Um, overall this project helped me um, explore how AI could be used as a development partner for a chemical engineering application. And my biggest
+11:2011 minutes, 20 secondstakeaway is that AI can really speed up development. Um, but having the engineering knowledge and being able to independently verify stuff is still
+11:2811 minutes, 28 secondsreally necessary if you want to have something that's actually correct. So, thank you for watching.</pre></details>
   <h3>AI model comparison, plan critique and accept/reject log</h3>
   <p>Claude (Sonnet 5.5, via Claude Code) wrote the plan and built the page. ChatGPT was then used as a second, independent model to critique the plan and the Claude conversation. Claude was shown that critique and the live page, and replied with what it would keep and change. The full conversation log, the ChatGPT critique and the accept/reject log are in <a href="ai-model-comparison-log.pdf">this PDF</a>.</p>
   <h4>Main findings of the ChatGPT critique</h4>
